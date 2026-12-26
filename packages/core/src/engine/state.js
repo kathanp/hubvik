@@ -87,6 +87,8 @@ module.exports = {
       learnStart: null,
       lastTs: null,
       peerGroup: null,
+      displayName: null,
+      householdGroup: null,
       deviceClass: null,
       open: null,
       cursor: null,

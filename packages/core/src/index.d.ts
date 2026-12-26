@@ -308,6 +308,7 @@ export interface EngineOptions {
   tierSilentByTier?: Partial<Record<'T0' | 'T1' | 'T2' | 'T3' | 'T4' | 'T5', number>>;
   evidence?: boolean;
   explainCap?: number;
+  householdCap?: number;
   identity?: 'off' | 'auto';
   promote?: false | { afterDays?: number; minHits?: number };
   horizons?: boolean;
@@ -468,6 +469,10 @@ export class Engine extends EventEmitter {
   ack(anomalyId: string): void;
   forget(device: string): void;
   setPeerGroup(device: string, groupId: string | null): void;
+  setDisplayName(device: string, name: string | null): void;
+  setHouseholdGroup(device: string, group: string | null): void;
+  acknowledge(incidentId: string): void;
+  mark(): void;
   setDeviceClass(device: string, classId: string): void;
   use(detector: Detector): void;
   loadIndicators(indicators: Indicator[]): void;
@@ -689,6 +694,8 @@ export class Engine extends EventEmitter {
     overview: ReturnType<Engine['overview']>;
     devices: Array<{
       device: string;
+      name: string | null;
+      group: string | null;
       mode: string;
       class: string | null;
       suggestion: { class: string; score: number } | null;
@@ -706,6 +713,9 @@ export class Engine extends EventEmitter {
     now: number;
     items: Array<{
       device: string;
+      incident: string;
+      name: string | null;
+      group: string | null;
       severity: string;
       score: number;
       sentence: string;
@@ -717,10 +727,16 @@ export class Engine extends EventEmitter {
     quietMs?: number,
   ): {
     sinceTs: number;
-    events: Array<{ ts: number; kind: string; device: string; detector?: string }>;
+    events: Array<{
+      ts: number;
+      kind: string;
+      device: string;
+      detector?: string;
+      acknowledged?: boolean;
+    }>;
   };
   changes(
-    sinceTs: number,
+    sinceTs?: number,
     quietMs?: number,
   ): {
     sinceTs: number;
@@ -728,6 +744,52 @@ export class Engine extends EventEmitter {
     devicesQuiet: string[];
     incidentsOpened: string[];
     incidentsClosed: string[];
+    labels: Record<string, { name: string | null; group: string | null }>;
+  };
+  record(now: number): {
+    now: number;
+    devices: ReturnType<Engine['house']>['devices'];
+    groups: string[];
+    attention: ReturnType<Engine['attention']>;
+    mark: number | null;
+    blind: Array<{ technique: string; reason: string }>;
+  };
+  device(
+    id: string,
+    now: number,
+  ): {
+    device: string;
+    name: string | null;
+    group: string | null;
+    suggestion: { class: string; score: number } | null;
+    assigned: string | null;
+    lastSeen: number | null;
+    destinations: string[];
+    families: string[];
+    ports: string[];
+    incident: ReturnType<Engine['openIncidents']>['incidents'][number] | null;
+    story: string | null;
+    advice: string | null;
+    readiness: { score: number; reasons: string[]; suggestLock: boolean } | null;
+  };
+  group(
+    name: string,
+    now: number,
+  ): {
+    name: string;
+    now: number;
+    devices: ReturnType<Engine['house']>['devices'];
+    attention: ReturnType<Engine['attention']>['items'];
+  };
+  sinceMark(quietMs?: number): {
+    mark: number;
+    text: string;
+    changes: ReturnType<Engine['changes']>;
+  };
+  exportRecord(opts: { key: string | Buffer; now: number }): {
+    v: 1;
+    record: ReturnType<Engine['record']>;
+    sig: { alg: 'HMAC-SHA256'; mac: string };
   };
   at(
     device: string,
@@ -870,6 +932,7 @@ export class Engine extends EventEmitter {
 }
 
 export function verifyAttestation(doc: object, key: string | Buffer): boolean;
+export function verifyRecord(doc: object, key: string | Buffer): boolean;
 export function createEngine(opts?: EngineOptions): Engine;
 export function createShardedEngine(opts: EngineOptions & { shards: number; inline: true }): Engine;
 export const detectors: Record<string, Detector>;

@@ -1062,6 +1062,81 @@ Fix: Pass a finite number for `sinceTs`.
 Cause: `changesOf()` throws it when `quietMs` is passed and is not a finite number >= 0. The message is "quietMs is invalid".
 Fix: Omit `quietMs`, or pass a finite number >= 0.
 
+## CHANGES_MARK_IS_REQUIRED
+
+Cause: `changes()` or `sinceMark()` throws it when no `sinceTs` is passed and `mark()` has not stored a watermark. The message is "changes mark is required".
+Fix: Call `mark()`, or pass `sinceTs`.
+
+## DISPLAY_NAME_IS_INVALID
+
+Cause: `setDisplayName()` or baseline import throws it when the name is not `null` and is not a string of 1 to `maxString` characters, or the name is a forbidden key. The message is "display name is invalid".
+Fix: Pass a name of 1 to `maxString` characters, or `null` to clear it.
+
+## HOUSEHOLD_GROUP_IS_INVALID
+
+Cause: `setHouseholdGroup()` or baseline import throws it when the group is not `null` and is not a string of 1 to `maxString` characters, or the group is a forbidden key. The message is "household group is invalid".
+Fix: Pass a group of 1 to `maxString` characters, or `null` to clear it.
+
+## ACKNOWLEDGE_INCIDENT_IS_INVALID
+
+Cause: `acknowledge()` throws it when the incident id is missing, empty, a forbidden key, or not an open incident. The message is "acknowledge incident is invalid".
+Fix: Pass the id of an incident the engine already opened.
+
+## RECORD_NOW_IS_INVALID
+
+Cause: `record()` or `exportRecord()` throws it when `now` is not a finite number. The message is "record now is invalid".
+Fix: Pass a finite number for `now`.
+
+## DEVICE_CARD_IS_INVALID
+
+Cause: `device()` throws it when the device id is missing, empty, or a forbidden key. The message is "device card is invalid".
+Fix: Pass a device id the engine already knows.
+
+## DEVICE_CARD_NOW_IS_INVALID
+
+Cause: `device()` throws it when `now` is not a finite number. The message is "device card now is invalid".
+Fix: Pass a finite number for `now`.
+
+## DEVICE_CARD_IS_UNKNOWN
+
+Cause: `device()` throws it when that device is not in the engine. The message is "device card is unknown".
+Fix: Pass a device the engine has already seen.
+
+## GROUP_NAME_IS_INVALID
+
+Cause: `group()` throws it when the group name is missing, empty, or a forbidden key. The message is "group name is invalid".
+Fix: Pass a group name the host already set.
+
+## GROUP_NOW_IS_INVALID
+
+Cause: `group()` throws it when `now` is not a finite number. The message is "group now is invalid".
+Fix: Pass a finite number for `now`.
+
+## HOUSEHOLD_BOOK_IS_INVALID
+
+Cause: baseline or checkpoint import throws it when the household book is not an object with event and ack arrays, or a row is malformed. The message is "household book is invalid".
+Fix: Import a household book this engine exported.
+
+## HOUSEHOLD_BOOK_EXCEEDS_CAP
+
+Cause: baseline or checkpoint import throws it when the household event log or ack list is larger than `householdCap`. The message is "household book exceeds cap". The previous book stays in place.
+Fix: Import a book at or under `householdCap`.
+
+## CHECKPOINT_INCIDENT_IS_INVALID
+
+Cause: checkpoint restore throws it when a stored incident is not an object with a string id and device, or a detector list contains a non-string. The message is "checkpoint incident is invalid".
+Fix: Restore a checkpoint this engine wrote.
+
+## RECORD_EXPORT_IS_INVALID
+
+Cause: `exportRecord()` throws it when the argument is missing or not an object. The message is "record export is invalid".
+Fix: Pass `{ key, now }`.
+
+## RECORD_KEY_IS_INVALID
+
+Cause: `exportRecord()` throws it when `key` is not a string or a Buffer. The message is "record key is invalid".
+Fix: Pass the same kind of HMAC key the baseline signature already uses.
+
 ## AT_DEVICE_IS_INVALID
 
 Cause: `atOf()` in `packages/core/src/engine/past.js` throws it when the device id is not a string of 1 to 255 characters, or the id is a forbidden key. The message is "device id is invalid".

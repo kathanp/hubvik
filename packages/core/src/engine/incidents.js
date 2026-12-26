@@ -1,6 +1,7 @@
 'use strict';
 
 const STAGES = require('../data/stages.json');
+const { noteIncidentOpened } = require('./record');
 
 const HOUR = 3600e3;
 const HALF_LIFE = 6 * HOUR;
@@ -129,6 +130,7 @@ function noteIncident(engine, device, anomaly) {
       groupWeight: new Map(),
     };
     device.incident = incident;
+    noteIncidentOpened(engine, incident);
   } else {
     decay(incident, Math.max(0, anomaly.ts - incident.lastTs));
   }

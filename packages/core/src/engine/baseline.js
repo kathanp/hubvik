@@ -67,7 +67,7 @@ function attachMeta(body, meta) {
  * Validate a whole baseline before any engine state changes.
  * @param {any} raw
  * @param {{ windowMs: number, registry: any[], caps: any, verify?: string | Buffer }} ctx
- * @returns {{ id: string, peerGroup: string | null, deviceClass: string | null, states: Map<string, object> }[]}
+ * @returns {{ id: string, peerGroup: string | null, deviceClass: string | null, displayName: string | null, householdGroup: string | null, states: Map<string, object> }[]}
  */
 function prepareImport(raw, ctx) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw))
@@ -86,7 +86,7 @@ function prepareImport(raw, ctx) {
   }
   assertSafeKeys(raw.devices, 'devices');
   const byId = new Map(ctx.registry.map((det) => [det.id, det]));
-  /** @type {{ id: string, peerGroup: string | null, deviceClass: string | null, states: Map<string, object> }[]} */
+  /** @type {{ id: string, peerGroup: string | null, deviceClass: string | null, displayName: string | null, householdGroup: string | null, states: Map<string, object> }[]} */
   const prepared = [];
   for (const id of Object.keys(raw.devices)) {
     if (FORBIDDEN_KEYS.has(id) || id.length === 0 || id.length > ctx.caps.maxString) {
@@ -133,7 +133,31 @@ function prepareImport(raw, ctx) {
       }
       deviceClass = record.deviceClass;
     }
-    prepared.push({ id, peerGroup, deviceClass, states });
+    let displayName = null;
+    if (modern && record.displayName != null) {
+      if (
+        typeof record.displayName !== 'string' ||
+        record.displayName.length === 0 ||
+        record.displayName.length > ctx.caps.maxString ||
+        FORBIDDEN_KEYS.has(record.displayName)
+      ) {
+        throw new HubvikError('DISPLAY_NAME_IS_INVALID', 'display name is invalid');
+      }
+      displayName = record.displayName;
+    }
+    let householdGroup = null;
+    if (modern && record.householdGroup != null) {
+      if (
+        typeof record.householdGroup !== 'string' ||
+        record.householdGroup.length === 0 ||
+        record.householdGroup.length > ctx.caps.maxString ||
+        FORBIDDEN_KEYS.has(record.householdGroup)
+      ) {
+        throw new HubvikError('HOUSEHOLD_GROUP_IS_INVALID', 'household group is invalid');
+      }
+      householdGroup = record.householdGroup;
+    }
+    prepared.push({ id, peerGroup, deviceClass, displayName, householdGroup, states });
   }
   return prepared;
 }

@@ -181,6 +181,12 @@ function validateOptions(raw) {
       input.explainCap == null
         ? 1_000
         : num(input.explainCap, 'explainCap', { min: 1, integer: true }),
+    householdCap:
+      input.householdCap == null
+        ? input.explainCap == null
+          ? 1_000
+          : num(input.explainCap, 'explainCap', { min: 1, integer: true })
+        : num(input.householdCap, 'householdCap', { min: 1, integer: true }),
     identity: input.identity == null ? 'off' : identityMode(input.identity),
     promote: parsePromote(input),
     horizons: input.horizons == null ? null : bool(input.horizons, 'horizons'),

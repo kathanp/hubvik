@@ -92,6 +92,28 @@
 
 19. **Q-43. Should 3.5.0 and 3.6.0 wait for the 30-day pilot result, or only for the earlier version's gate?** SPEC section 0.20. The plan says each later version requires the earlier version's gate. It does not decide whether 3.5.0 and 3.6.0 also wait for the pilot. The planning prompt numbered this Q-41. That number is the selftest question above, so this is Q-43. Options: wait for the 30-day pilot result, or start 3.5.0 once the 3.4.0 gate is met and 3.6.0 once the 3.5.0 gate is met. Decision: person.
 
+20. **Q-44. What is the 4.5.0 cap default for stored `timeline` and `attention`?** SPEC 0.22 says both stay capped, the cap is an option, and "Its default number is not set here." 4.0.0 lists already use `explainCap` (default 1000). 4.2.0 required the host to pass sketch `cap` and set no default. Options: reuse `explainCap`; require the host to pass a new cap and set no default; or name a different default before any file is written. Decision: person.
+
+21. **Q-45. How does the host set a display name and a group?** SPEC 0.22 says the host may set a display name and a group, and the library does not invent rooms or assign a class. The tree already has `setPeerGroup(device, groupId)` for peer comparison, stored on the device and in the baseline. Options: add `setDisplayName` and treat household group as a new field separate from `peerGroup`; reuse `peerGroup` as the household group and add only a display name; or name different methods. Also: max string length, whether `house` and `attention` return the fields, and whether they live in the baseline, the checkpoint, or both. Decision: person.
+
+22. **Q-46. What does "an item the host acknowledges stays acknowledged" mean?** The tree already has `ack(anomalyId)`, which halves the matching incident score and keeps ids in a process `LruSet` of 100,000. That set is not in the checkpoint. `attention` items are open incidents, not anomaly ids. Options: checkpoint the existing `acks` set and hide an attention item when every anomaly id on that incident is acked; add a separate household acknowledgement keyed by incident id or device; or name a different item identity. Also: whether an acknowledged item stays on `attention` with a flag, or leaves the list. Decision: person.
+
+23. **Q-47. What is the mark that `changes` is taken against?** SPEC 0.22 says "`changes` can be taken against a mark the screen stored." `changes(sinceTs)` already takes a timestamp the caller stored. Options: the mark is that timestamp and 4.5.0 only documents it; the engine stores a named mark the host can set and read; or the mark is a checkpoint the screen kept. Decision: person.
+
+24. **Q-48. What does the checkpoint store so `timeline` and `attention` survive restart?** SPEC 0.22 says they survive because they are stored in the checkpoint. Today `attention` is built from open incidents, and `timeline` also reads `_reports` for `wave-started`. `_reports` is capped by `explainCap` and is not in the baseline or the checkpoint. After restore, `house` still names a device, and wave rows do not. Options: checkpoint the report ring; add a separate capped household event log; or rebuild `timeline` and `attention` only from state the checkpoint already has, and drop wave rows that the ring no longer holds. Decision: person.
+
+## Resolved 2026-12-26
+
+32. **Q-44.** Resolved 2026-12-26. `householdCap` defaults to `explainCap`, which defaults to 1000 (D-168).
+
+33. **Q-45.** Resolved 2026-12-26. `setDisplayName` and `setHouseholdGroup`. Household group is separate from `peerGroup`. Names and groups use `maxString`. They live on the device and export with the baseline and the checkpoint (D-168).
+
+34. **Q-46.** Resolved 2026-12-26. `acknowledge(incidentId)` stores the incident id. An acknowledged item leaves `attention` and stays on `timeline` with `acknowledged: true`. Existing `ack(anomalyId)` stays (D-168).
+
+35. **Q-47.** Resolved 2026-12-26. `mark()` stores the watermark. `changes()` with no `sinceTs` uses that mark (D-168).
+
+36. **Q-48.** Resolved 2026-12-26. The checkpoint stores a capped household event log and open incidents. Wave rows survive restore (D-168).
+
 ## Resolved 2026-10-31
 
 Appended. The open items above are unchanged.

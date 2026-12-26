@@ -3,6 +3,7 @@
 const { createHash } = require('node:crypto');
 const { rememberAnomaly } = require('./feedback');
 const { noteReport, noteShadow } = require('./report');
+const { noteWave } = require('./record');
 const { noteThreat } = require('./promote');
 const { noteCampaign } = require('./campaigns');
 const { spread } = require('./contagion');
@@ -495,6 +496,7 @@ module.exports = {
       delete anomaly._skipScore;
       rememberAnomaly(this, anomaly);
       noteReport(this, anomaly);
+      noteWave(this, anomaly);
       noteThreat(this, device, det, anomaly);
       this.emit('anomaly', anomaly);
       spread(this, device, anomaly);

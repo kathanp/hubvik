@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.5.0
+
+The household record. No new detector row. Thresholds, severities, and detector defaults are unchanged.
+
+The host may call `setDisplayName` and `setHouseholdGroup`. The library does not invent rooms and does not assign a class. Household group is separate from `peerGroup`. `house`, `attention`, `timeline`, and `changes` return the name and group when the host set them. The checkpoint and the baseline store a capped household event log, acknowledgements, the screen mark, names, and groups. `householdCap` defaults to `explainCap`, which defaults to 1000. After `restore`, `timeline` and `attention` match the screen from before the restart. `acknowledge(incidentId)` hides that item from `attention` and leaves it on `timeline` with `acknowledged: true`. Existing `ack(anomalyId)` is unchanged. `mark()` stores the watermark. `changes()` with no `sinceTs` uses that mark. `record(now)`, `device(id, now)`, `group(name, now)`, and `sinceMark()` read facts already stored. `exportRecord({ key, now })` signs the record with the baseline HMAC. `verifyRecord` checks the signature and rejects a detection-rate field. The live engine emits nothing from these reads.
+
+`@hubvik/cli` 0.1.5 prints `hubvik house`, `hubvik attention`, `hubvik timeline`, and `hubvik record`. Core unpacked measured 1131978 bytes. The cap is 1120 KiB (D-169).
+
 ## 4.4.0
 
 A signed attestation. No new detector row. Thresholds, severities, and detector defaults are unchanged.

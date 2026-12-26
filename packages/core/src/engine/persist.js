@@ -23,6 +23,13 @@ const {
   thawStates,
   assertLiveShape,
 } = require('./checkpoint');
+const {
+  exportHousehold,
+  importHousehold,
+  readHousehold,
+  householdCap,
+  thawIncident,
+} = require('./record');
 const pkg = require('../../package.json');
 
 const PKG = `${pkg.name}@${pkg.version}`;
@@ -58,6 +65,8 @@ module.exports = {
       /** @type {Record<string, unknown>} */
       const row = { peerGroup: device.peerGroup, detectors };
       if (device.deviceClass) row.deviceClass = device.deviceClass;
+      if (device.displayName) row.displayName = device.displayName;
+      if (device.householdGroup) row.householdGroup = device.householdGroup;
       if (this.opts.classSuggest && device.classScores) {
         row.suggestions = Object.keys(device.classScores)
           .filter((classId) => !FORBIDDEN_KEYS.has(classId))
@@ -70,6 +79,7 @@ module.exports = {
       createdAt: opts.createdAt ?? Date.now(),
       engine: { windowMs: this.opts.windowMs, pkg: PKG },
       devices,
+      household: exportHousehold(this),
     };
     return attachMeta(body, {
       sign: opts.sign,
@@ -169,6 +179,7 @@ module.exports = {
         ...row,
       }));
     }
+    /** @type {any} */ (body).household = exportHousehold(this);
     if (fit(body))
       /** @type {any} */ (this)._warn(
         'CHECKPOINT_TRUNCATED',
@@ -212,9 +223,14 @@ module.exports = {
     if (cp.devices && typeof cp.devices === 'object') {
       for (const row of Object.values(cp.devices)) {
         if (row && typeof row === 'object' && row.live) this._probeLive(row.live);
+        if (row && typeof row === 'object' && row.progress && row.progress.incident != null) {
+          thawIncident(row.progress.incident);
+        }
       }
     }
+    if (cp.household != null) readHousehold(cp.household, householdCap(this));
     this.importBaseline(cp, { merge: false, verify: opts.verify });
+    importHousehold(this, cp.household);
     importGraph(this, cp.graph);
     this.watermark = typeof cp.watermark === 'number' ? cp.watermark : null;
     this.lastEventTs = this.watermark;
@@ -329,12 +345,14 @@ module.exports = {
    * @returns {void}
    */
   importBaseline(raw, opts = {}) {
+    const body = /** @type {any} */ (raw);
     const prepared = prepareImport(raw, {
       windowMs: this.opts.windowMs,
       registry: this.registry,
       caps: /** @type {any} */ (this)._caps(),
       verify: opts.verify,
     });
+    if (body && body.household != null) readHousehold(body.household, householdCap(this));
     if (opts.merge === false) this.devices.clear();
     for (const item of prepared) {
       let device = this.devices.get(item.id);
@@ -349,6 +367,8 @@ module.exports = {
       device.states = item.states;
       device.peerGroup = item.peerGroup;
       device.deviceClass = item.deviceClass;
+      device.displayName = /** @type {any} */ (item).displayName;
+      device.householdGroup = /** @type {any} */ (item).householdGroup;
       device.mode = 'watching';
       device.frozen = true;
       device.seen = true;
@@ -357,6 +377,8 @@ module.exports = {
       device.cursor = null;
       this.devices.set(item.id, device);
     }
+    if (body && body.household) importHousehold(this, body.household);
+    else if (opts.merge === false) importHousehold(this, null);
     if (this.opts.audit) this._auditCall('importBaseline', '*', { devices: prepared.length });
   },
 };

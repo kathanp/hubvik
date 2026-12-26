@@ -2,6 +2,7 @@
 
 const { createEngine, createShardedEngine, Engine } = require('./engine/engine');
 const { verifyAttestation } = require('./engine/attest');
+const { verifyRecord } = require('./engine/record');
 const { BY_ID } = require('./detectors');
 const { SEVERITY } = require('./engine/constants');
 const { HubvikError } = require('./errors');
@@ -14,4 +15,5 @@ module.exports = {
   SEVERITY,
   HubvikError,
   verifyAttestation,
+  verifyRecord,
 };

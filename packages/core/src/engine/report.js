@@ -2,7 +2,8 @@
 
 const { HubvikError } = require('../errors');
 const { precisionOf } = require('./feedback');
-const { houseOf, attentionOf, timelineOf, changesOf } = require('./house');
+const { houseOf, attentionOf, timelineOf } = require('./house');
+const { changesNow } = require('./record');
 const STAGES = require('../data/stages.json');
 const ATTACK = require('../data/attack-map.json');
 
@@ -322,9 +323,9 @@ const reportMethods = {
     return timelineOf(this, sinceTs, quietMs);
   },
 
-  /** Changes since sinceTs. Does not emit. @this {any} @param {number} sinceTs @param {number} [quietMs] */
+  /** Changes since sinceTs, or since the stored mark. Does not emit. @this {any} @param {number} [sinceTs] @param {number} [quietMs] */
   changes(sinceTs, quietMs) {
-    return changesOf(this, sinceTs, quietMs);
+    return changesNow(this, sinceTs, quietMs);
   },
 };
 

@@ -83,6 +83,49 @@ function main(argv) {
     process.stdout.write(`${changes.join('\n')}\n`);
     return 0;
   }
+  if (
+    command === 'house' ||
+    command === 'attention' ||
+    command === 'timeline' ||
+    command === 'record'
+  ) {
+    let createEngine;
+    try {
+      createEngine = require('hubvik').createEngine;
+    } catch {
+      process.stderr.write('hubvik is not installed\n');
+      return 1;
+    }
+    const engine = createEngine({
+      tiers: parsed.values.tiers ? parsed.values.tiers.split(',') : ['T0'],
+      learnMs: learnMs(parsed.values.learn),
+    });
+    const text = readFileSync(sub, 'utf8');
+    /** @type {number | undefined} */
+    let last;
+    for (const line of text.split('\n')) {
+      if (!line.trim()) continue;
+      try {
+        const event = JSON.parse(line);
+        if (typeof event.ts === 'number') last = event.ts;
+        engine.feed(event);
+      } catch {
+        /* a bad line is not a household input */
+      }
+    }
+    if (last != null) engine.flush(last);
+    const now = last == null ? 0 : last;
+    const body =
+      command === 'house'
+        ? engine.house(now)
+        : command === 'attention'
+          ? engine.attention(now)
+          : command === 'timeline'
+            ? engine.timeline(0)
+            : engine.record(now);
+    process.stdout.write(`${JSON.stringify(body)}\n`);
+    return 0;
+  }
   if (command === 'coverage' || command === 'selftest') {
     let createEngine;
     try {
@@ -117,7 +160,9 @@ function main(argv) {
     process.stdout.write(`${JSON.stringify(engine.selftest())}\n`);
     return 0;
   }
-  process.stderr.write('usage: hubvik replay|report|doctor|baseline|rules|coverage|selftest\n');
+  process.stderr.write(
+    'usage: hubvik replay|report|doctor|baseline|rules|coverage|selftest|house|attention|timeline|record\n',
+  );
   return 1;
 }
 
@@ -132,6 +177,6 @@ function learnMs(text) {
   return Number(match[1]) * unit[match[2]];
 }
 
-if (require.main === module) process.exit(main(process.argv));
+if (require.main === module) process.exitCode = main(process.argv);
 
 module.exports = { main };

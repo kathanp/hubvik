@@ -10,4 +10,5 @@ export const detectors = api.detectors;
 export const SEVERITY = api.SEVERITY;
 export const HubvikError = api.HubvikError;
 export const verifyAttestation = api.verifyAttestation;
+export const verifyRecord = api.verifyRecord;
 export default api;

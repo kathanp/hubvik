@@ -31,11 +31,12 @@ const {
   mergeCampaigns,
   overviewOf,
 } = require('./report');
-const { houseOf, attentionOf, timelineOf, changesOf } = require('./house');
+const { houseOf, attentionOf, timelineOf } = require('./house');
 const { pastMethods } = require('./past');
 const { sketchMethods } = require('./sketch');
 const { doctorMethods } = require('./doctor');
 const { attestMethods } = require('./attest');
+const { recordMethods, changesNow, exportHousehold, mergeHousehold } = require('./record');
 
 const SHED_ORDER = ['T5', 'T3', 'T2', 'T1', 'T0'];
 const WEEK = 7 * 24 * 3600 * 1000;
@@ -744,6 +745,10 @@ function mergeShardDevice(left, right) {
   const merged = { peerGroup: left.peerGroup ?? right.peerGroup ?? null, detectors };
   const deviceClass = left.deviceClass || right.deviceClass;
   if (deviceClass) merged.deviceClass = deviceClass;
+  const displayName = left.displayName || right.displayName;
+  if (displayName) merged.displayName = displayName;
+  const householdGroup = left.householdGroup || right.householdGroup;
+  if (householdGroup) merged.householdGroup = householdGroup;
   return merged;
 }
 
@@ -976,7 +981,11 @@ class Sharded extends EventEmitter {
         devices[id] = devices[id] ? mergeShardDevice(devices[id], row) : row;
       }
     }
-    return { ...parts[0], devices };
+    const household = mergeHousehold(
+      this.engines.map((engine) => exportHousehold(engine)),
+      this.engines[0].opts.householdCap,
+    );
+    return { ...parts[0], devices, household };
   }
 
   /**
@@ -1115,9 +1124,14 @@ class Sharded extends EventEmitter {
     return timelineOf(this, sinceTs, quietMs);
   }
 
-  /** @param {number} sinceTs @param {number} [quietMs] */
+  /** @param {number} [sinceTs] @param {number} [quietMs] */
   changes(sinceTs, quietMs) {
-    return changesOf(this, sinceTs, quietMs);
+    return changesNow(this, sinceTs, quietMs);
+  }
+
+  /** @param {string} deviceId */
+  forget(deviceId) {
+    this._shardEngine(deviceId).forget(deviceId);
   }
 
   /** @returns {Promise<void>} */
@@ -1157,6 +1171,13 @@ function reportRows(engines) {
   return rows;
 }
 
-Object.assign(Sharded.prototype, pastMethods, sketchMethods, doctorMethods, attestMethods);
+Object.assign(
+  Sharded.prototype,
+  pastMethods,
+  sketchMethods,
+  doctorMethods,
+  attestMethods,
+  recordMethods,
+);
 
 module.exports = { methods, createShardedEngine, zonedClock };

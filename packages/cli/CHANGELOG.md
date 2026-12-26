@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.5
+
+`hubvik house`, `hubvik attention`, `hubvik timeline`, and `hubvik record` print the household reads from a JSONL file. The CLI waits for stdout to finish before it exits.
+
 ## 0.1.4
 
 `hubvik doctor` adds `plan` from `doctor(sample)`: event types, blind 4.0.0 behaviors, the smallest adapter set, one options object, the coverage map, and class suggestions. The engine does not assign a class. The earlier doctor fields stay.

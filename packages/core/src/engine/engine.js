@@ -30,6 +30,7 @@ const { pastMethods } = require('./past');
 const { sketchMethods } = require('./sketch');
 const { doctorMethods } = require('./doctor');
 const { attestMethods } = require('./attest');
+const { recordMethods, dropDevice, noteSeen } = require('./record');
 const { coverage, selftest } = require('./coverage');
 const { loadModelPack, applyStoredPack } = require('./modelpack');
 
@@ -311,6 +312,7 @@ class Engine extends EventEmitter {
    */
   forget(deviceId) {
     if (this.opts.audit) /** @type {any} */ (this)._auditCall('forget', deviceId, {});
+    dropDevice(this, deviceId);
     this.devices.delete(deviceId);
     if (!this._removedSince) this._removedSince = [];
     this._removedSince.push(deviceId);
@@ -505,6 +507,7 @@ class Engine extends EventEmitter {
       device.mode = 'learning';
       device.frozen = false;
       device.learnStart = ts;
+      noteSeen(this, device, ts);
       this.emit('device-new', { device: id, ts, firstEvent: { ts } });
     } else if (device.learnStart == null && device.mode === 'learning') {
       device.learnStart = ts;
@@ -846,6 +849,7 @@ Object.assign(
   sketchMethods,
   doctorMethods,
   attestMethods,
+  recordMethods,
   { coverage, selftest, loadModelPack },
 );
 

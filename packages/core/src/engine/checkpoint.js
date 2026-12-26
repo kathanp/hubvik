@@ -4,6 +4,7 @@ const { HubvikError } = require('../errors');
 
 const { assertSafeKeys } = require('./validate');
 const { exportHorizon, importHorizon } = require('./horizon');
+const { freezeIncident, thawIncident } = require('./record');
 const { LruSet, SampleRing } = require('./caps');
 
 const MAX_BYTES = 16 * 1024 * 1024;
@@ -318,6 +319,7 @@ function progressOf(device) {
   if (typeof device.lastTs === 'number') out.lastTs = device.lastTs;
   const horizon = exportHorizon(device);
   if (horizon) out.horizon = horizon;
+  if (device.incident) out.incident = freezeIncident(device.incident);
   return out;
 }
 
@@ -410,6 +412,7 @@ function applyProgress(device, progress) {
     device.lastTs = progress.lastTs;
   }
   if (progress.horizon != null) importHorizon(device, progress.horizon);
+  if (progress.incident != null) device.incident = thawIncident(progress.incident);
 }
 
 module.exports = {

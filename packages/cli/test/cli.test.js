@@ -150,6 +150,21 @@ test('selftest and coverage print the engine report', () => {
   assert.strictEqual(report.tiers.T0.eventsSeen, 1);
 });
 
+test('house, attention, timeline, and record print the household reads', () => {
+  const bin = path.join(__dirname, '../src/bin.js');
+  const events = path.join(__dirname, 'household-events.jsonl');
+  fs.writeFileSync(events, '{"device":"cam","dst":"a.example","bytes":10,"ts":1000}\n');
+  for (const command of ['house', 'attention', 'timeline', 'record']) {
+    const run = spawnSync(process.execPath, [bin, command, events], { encoding: 'utf8' });
+    assert.strictEqual(run.status, 0, run.stderr);
+    const body = JSON.parse(run.stdout);
+    if (command === 'timeline') assert.ok(Array.isArray(body.events));
+    else if (command === 'attention') assert.ok(Array.isArray(body.items));
+    else assert.ok(Array.isArray(body.devices));
+  }
+  fs.unlinkSync(events);
+});
+
 test('doctor attaches the install plan from the sample', () => {
   const report = doctor(
     '{"type":"dns","device":"cam","ts":1000,"qname":"cdn.vendor.example","qtype":"A","rcode":"NOERROR","resolver":"192.0.2.53"}\n',
