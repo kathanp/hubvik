@@ -1,0 +1,18 @@
+{
+  "name": "@hubvik/owner",
+  "exports": [
+    "createCertificate",
+    "createOwner",
+    "emailChannel",
+    "phoneChannel",
+    "webhookChannel"
+  ],
+  "methods": {
+    "createCertificate": [],
+    "createOwner": [],
+    "emailChannel": [],
+    "phoneChannel": [],
+    "webhookChannel": []
+  },
+  "dts": "import type { IncomingMessage, ServerResponse } from 'node:http';\n\n\nexport interface OwnerNotice {\n  ts: number;\n  kind: string;\n  urgent: boolean;\n  message: string;\n  dryRun?: boolean;\n  [field: string]: unknown;\n}\n\nexport interface Channel {\n  name: string;\n  \n  send(notice: OwnerNotice): Promise<unknown> | unknown;\n}\n\n\nexport type OwnerRole = 'owner' | 'helper' | 'viewer';\n\nexport interface OwnerPerson {\n  \n  name: string;\n  \n  password: string;\n  role: OwnerRole;\n}\n\nexport interface OwnerCheckpoint {\n  v: 1;\n  notices: OwnerNotice[];\n  later: OwnerNotice[];\n  summaryTs: number;\n  history: object;\n}\n\nexport interface OwnerOptions {\n  \n  password: string;\n  channels?: Channel[];\n  \n  name?: string;\n  \n  people?: OwnerPerson[];\n  \n  quiet?: { from: number; to: number };\n  \n  hourOf?: (ts: number) => number;\n  \n  joinMs?: number;\n  \n  maxNotices?: number;\n  clock?: () => number;\n  \n  retryMs?: number[];\n  sleep?: (ms: number) => Promise<void>;\n}\n\nexport interface Owner {\n  notify(notice: OwnerNotice): void;\n  \n  record(entry: object): void;\n  attach(\n    enforcer: object,\n    opts?: {\n      learner?: object;\n      fence?: object;\n      nameOf?: (device: string) => string | null | undefined;\n    },\n  ): void;\n  \n  tick(): void;\n  \n  next(): Array<{ text: string; device: string | null; kind: 'check' | 'look' | 'answer' }>;\n  \n  summary(): string;\n  checkpoint(): OwnerCheckpoint;\n  \n  restore(data: OwnerCheckpoint): void;\n  notices(): OwnerNotice[];\n  \n  problems(): Array<{ name: string; ts: number; error: string }>;\n  settled(): Promise<void>;\n  handler(req: IncomingMessage, res: ServerResponse): Promise<void>;\n  \n  listen(opts?: {\n    port?: number;\n    host?: string;\n    \n    hosts?: string[];\n    \n    tls?: { key: string; cert: string };\n  }): Promise<{ port: number; close(): Promise<void> }>;\n}\n\nexport function createOwner(opts: OwnerOptions): Owner;\n\nexport function createCertificate(opts: {\n  \n  hosts: string[];\n  \n  days?: number;\n  clock?: () => number;\n}): { key: string; cert: string; fingerprint: string; expiresTs: number };\nexport function phoneChannel(opts: { url: string; token?: string; fetch?: typeof fetch }): Channel;\nexport function webhookChannel(opts: { url: string; fetch?: typeof fetch }): Channel;\nexport function emailChannel(opts: {\n  host: string;\n  \n  port?: number;\n  user: string;\n  password: string;\n  from: string;\n  to: string;\n  connect?: (opts: { host: string; port: number; servername: string }) => unknown;\n  timeoutMs?: number;\n  clock?: () => number;\n}): Channel;\n\ndeclare const api: {\n  createOwner: typeof createOwner;\n  createCertificate: typeof createCertificate;\n  phoneChannel: typeof phoneChannel;\n  webhookChannel: typeof webhookChannel;\n  emailChannel: typeof emailChannel;\n};\nexport default api;\n"
+}
