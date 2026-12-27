@@ -1,5 +1,7 @@
 'use strict';
 
+const { isIP } = require('node:net');
+
 /**
  * Render one response hint as nftables rule text. This function never executes a rule.
  * @param {{ action?: string, target?: string, fingerprint?: string, expiryMs?: number }} hint
@@ -17,8 +19,8 @@ function render(hint, opts = {}) {
   if (action === 'review' || action === 'relearn' || !target) {
     return `add rule ${family} ${table} ${chain} comment "${comment}"`;
   }
-  const match = addressMatch(target) || `comment "${comment} ${target}"`;
-  const verb = action === 'rate-limit' ? 'limit rate 10/second' : 'drop';
+  const match = targetMatch(target, action === 'block-destination' ? 'daddr' : 'saddr');
+  const verb = action === 'rate-limit' ? 'limit rate over 10/second drop' : 'drop';
   return `add rule ${family} ${table} ${chain} ${match} ${verb} comment "${comment}"`;
 }
 
@@ -44,19 +46,18 @@ function ident(value, fallback) {
 }
 
 /**
- * IPv4 uses `ip saddr`. IPv6 uses `ip6 saddr`. Anything else is not an address match.
+ * Match a device by its source, or a blocked destination by its destination.
+ * A name matches no packet, so it throws instead of becoming a rule for all traffic.
  * @param {string} value
- * @returns {string | null}
+ * @param {'saddr' | 'daddr'} side
+ * @returns {string}
  */
-function addressMatch(value) {
-  if (/^(?:\d{1,3}\.){3}\d{1,3}$/.test(value)) {
-    const ok = value.split('.').every((part) => Number(part) <= 255);
-    if (ok) return `ip saddr ${value}`;
-  }
-  if (value.includes(':') && value.length <= 45 && /^[0-9a-f:]+$/i.test(value)) {
-    return `ip6 saddr ${value}`;
-  }
-  return null;
+function targetMatch(value, side) {
+  if (/^[0-9a-f]{2}(?::[0-9a-f]{2}){5}$/i.test(value)) return `ether ${side} ${value}`;
+  const kind = isIP(value);
+  if (kind === 4) return `ip ${side} ${value}`;
+  if (kind === 6 && !value.includes('%')) return `ip6 ${side} ${value}`;
+  throw new TypeError('hint target is not an address');
 }
 
 module.exports = { render };

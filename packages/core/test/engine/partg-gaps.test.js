@@ -79,6 +79,10 @@ test('criticality is stored in the checkpoint and safety hints stay review', () 
   const normal = scan('normal');
   const safety = scan('safety');
   assert.ok(normal.some((row) => row && row.some((hint) => hint.action !== 'review')));
+  // Core puts the device in `target`, so the action must be about the device.
+  assert.ok(
+    normal.flat().every((hint) => hint.action === 'isolate-device' && hint.target === 'cam'),
+  );
   assert.ok(safety.length > 0);
   for (const row of safety) {
     assert.ok(row == null || row.every((hint) => hint.action === 'review'));
