@@ -1,5 +1,5 @@
 {
-  "name": "@hubvik/owner",
+  "name": "hubvik/owner",
   "exports": [
     "createCertificate",
     "createOwner",

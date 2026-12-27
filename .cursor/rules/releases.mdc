@@ -17,6 +17,7 @@ Current plan:
 - 4.2.0 is the signed daily sketches `exportSketch`, `importSketches`, `fleet`, and the allow sketch.
 - 4.3.0 is the setup plan from `doctor`. It stays one tag.
 - 4.4.0 and 4.5.0 are the planned majors in SPEC section 0.22. Each one stays whole. Do not split one of them into a thinner tag.
-- Do not invent 3.6.0 or 4.6.0.
+- 4.6.0 and 5.0.0 were chosen by the person (D-184, D-185). hubvik is one npm package: `enforce/`, `learn/`, and `owner/` ship inside it.
+- Do not invent 3.6.0. A person picks the version after 5.0.0.
 
 Git commits stay small. This rule is about npm tags, not commits. Still do not run `npm publish` or `npm login`. Still do not add a detector file before C10 row 0.6 is ticked. Still do not invent a threshold or a detection rate.

@@ -142,4 +142,4 @@ Appended. The open items above are unchanged.
 
 31. **Q-38. docs.versioned is not in protected.json.** Resolved 2026-10-31. Add `docs.versioned` with README.md, docs/DEVELOPERS.md, docs/OPERATIONS.md, and docs/ARCHITECTURE.md (D-151). The open item above is unchanged. The directory `.autopilot/` stays gitignored, so a clone does not carry the file.
 
-32. **Q-49. Which version carries `@hubvik/enforce`.** Resolved 2026-12-27. The person picked 4.6.0 (D-184). The tag publishes `hubvik` only. `@hubvik/enforce`, `@hubvik/learn`, and `@hubvik/owner` stay at 0.1.0, and the first npm publish of each one is manual.
+32. **Q-49. Which version carries `@hubvik/enforce`.** Resolved 2026-12-27. The person picked 4.6.0 (D-184). The tag publishes `hubvik` only. `@hubvik/enforce`, `@hubvik/learn`, and `@hubvik/owner` stay at 0.1.0, and the first npm publish of each one is manual. Changed the same day: 5.0.0 ships all three inside `hubvik` (D-185), and nothing is published by hand.

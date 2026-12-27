@@ -10,17 +10,18 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { PARTS, syncParts } from './sync-parts.mjs';
 import { packageDirs } from './workspaces.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const MAX_UNPACKED = 500 * 1024;
-const CORE_UNPACKED = 1120 * 1024;
+const CORE_UNPACKED = 1440 * 1024;
 const MAX_FILE = 60 * 1024;
 const MAX_DATA = 200 * 1024;
 const ALLOWED = new Set(['package.json', 'README.md', 'LICENSE', 'CHANGELOG.md', 'SECURITY.md']);
 const TOKEN = /npm_[A-Za-z0-9]{36}|ghp_|github_pat_/;
-/** Packages that must never start a process. */
-const NO_PROCESS = new Set(['packages/respond-nftables', 'enforce', 'learn', 'owner']);
+/** Paths that must never start a process. */
+const NO_PROCESS = ['packages/respond-nftables/', ...PARTS.map((name) => `packages/core/${name}/`)];
 const BANNED = ['TODO', 'FIXME', 'console.log'];
 
 /**
@@ -57,12 +58,14 @@ function parsePackJson(raw) {
 
 /**
  * @param {string} filePath
+ * @param {string} rel
  * @returns {boolean}
  */
-function pathAllowed(filePath) {
+function pathAllowed(filePath, rel) {
   const normalized = filePath.replace(/\\/g, '/').replace(/^\.\//, '');
   if (ALLOWED.has(normalized)) return true;
-  return normalized.startsWith('src/');
+  if (normalized.startsWith('src/')) return true;
+  return rel === 'packages/core' && PARTS.some((name) => normalized.startsWith(`${name}/`));
 }
 
 /**
@@ -78,6 +81,7 @@ function checkWorkspace(workspace) {
     }
   }
 
+  if (rel === 'packages/core') syncParts(ROOT);
   const raw = execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], {
     cwd: workspace,
     encoding: 'utf8',
@@ -122,7 +126,7 @@ function checkWorkspace(workspace) {
 
   for (const file of entry.files) {
     const filePath = String(file.path || '');
-    if (!pathAllowed(filePath)) {
+    if (!pathAllowed(filePath, rel)) {
       fail(`${rel} packs disallowed file ${filePath}`);
       continue;
     }
@@ -133,10 +137,17 @@ function checkWorkspace(workspace) {
     if (TOKEN.test(text)) fail(`${rel} ${filePath} matches a token pattern`);
     if (
       /\.(?:c|m)?js$/.test(filePath) &&
-      NO_PROCESS.has(rel) &&
+      NO_PROCESS.some((prefix) => `${rel}/${filePath}`.startsWith(prefix)) &&
       /require\((['"])(?:node:)?(?:child_process|worker_threads)\1\)/.test(text)
     ) {
       fail(`${rel} ${filePath} must not require child_process or worker_threads`);
+    }
+  }
+
+  if (rel === 'packages/core') {
+    for (const name of PARTS) {
+      if (!entry.files.some((file) => file.path === `${name}/index.js`))
+        fail(`${rel} does not pack ${name}`);
     }
   }
 

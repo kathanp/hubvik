@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Manual check of @hubvik/enforce against a real Linux kernel. Needs Docker.
+ * Manual check of hubvik/enforce against a real Linux kernel. Needs Docker.
  * It is not part of the gate.
  *
  * One container holds three network namespaces: a device, a router, and a fake

@@ -1,6 +1,5 @@
 /**
- * The folders of every package: each one in packages/, and the ones in the root
- * folder that package.json lists by name.
+ * The folders of every package that package.json lists.
  */
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';

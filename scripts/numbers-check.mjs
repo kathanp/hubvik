@@ -6,6 +6,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { PARTS } from './sync-parts.mjs';
 import { packageDirs } from './workspaces.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -16,7 +17,7 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 function files() {
   /** @type {string[]} */
   const out = [join(ROOT, 'README.md')];
-  for (const dir of packageDirs(ROOT)) {
+  for (const dir of [...packageDirs(ROOT), ...PARTS]) {
     const readme = join(ROOT, dir, 'README.md');
     if (existsSync(readme)) out.push(readme);
   }

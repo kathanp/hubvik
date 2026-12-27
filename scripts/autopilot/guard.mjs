@@ -688,15 +688,7 @@ if (flag('--release-check')) {
   const v = needVersion();
   verifyRelease(v);
   const blockers = errors.splice(0);
-  for (const pj of lines(
-    git(
-      'ls-files',
-      'packages/*/package.json',
-      'enforce/package.json',
-      'learn/package.json',
-      'owner/package.json',
-    ),
-  )) {
+  for (const pj of lines(git('ls-files', 'packages/*/package.json'))) {
     const p = JSON.parse(readFileSync(pj, 'utf8'));
     if (p.private) continue;
     for (const k of ['repository', 'bugs', 'homepage', 'license'])

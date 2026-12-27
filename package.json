@@ -5,10 +5,7 @@
     "node": ">=22"
   },
   "workspaces": [
-    "packages/*",
-    "enforce",
-    "learn",
-    "owner"
+    "packages/*"
   ],
   "scripts": {
     "test": "node --expose-gc --test --test-reporter=spec \"packages/*/test/**/*.test.js\" \"{enforce,learn,owner}/test/**/*.test.js\" \"test/replay/**/*.test.js\" \"test/diff/**/*.test.js\" \"test/shard/**/*.test.js\" \"test/ci/**/*.test.js\" \"eval/test/**/*.test.js\"",

@@ -1,20 +1,20 @@
 # Blocking with hubvik
 
-This guide explains `@hubvik/enforce` in plain words. It assumes no knowledge of the code.
+This guide explains `hubvik/enforce` in plain words. It assumes no knowledge of the code.
 
 ## The idea
 
 Think of a building with a guard and a locked door.
 
 - **`hubvik` is the guard.** It watches each device and says when something looks wrong. It never touches the door.
-- **`@hubvik/enforce` is the door.** When the guard sees a clear attack, it locks that one door at once, then calls the owner.
+- **`hubvik/enforce` is the door.** When the guard sees a clear attack, it locks that one door at once, then calls the owner.
 
 Two helpers work with the door:
 
-- **`@hubvik/owner` is the phone and the control panel.** It sends alerts and shows a screen with an Undo button.
-- **`@hubvik/learn` is the memory.** It remembers which blocks were mistakes, and what is normal for each device.
+- **`hubvik/owner` is the phone and the control panel.** It sends alerts and shows a screen with an Undo button.
+- **`hubvik/learn` is the memory.** It remembers which blocks were mistakes, and what is normal for each device.
 
-They are separate packages. If you only want reports, install only `hubvik`, and nothing changes for you.
+All of them come with one install: `npm install hubvik`. Each part runs only when your code loads it. If you only want reports, use only `require('hubvik')`, and nothing is ever blocked.
 
 ## What happens in an attack
 
@@ -202,7 +202,7 @@ The setup code for a real gateway is in [`enforce/README.md`](../enforce/README.
 
 1. Fill in `protect`: the gateway, the upstream router, the DNS server, and every lock, alarm, and medical device.
 2. Run `checkGateway` and fix what it says.
-3. Set up alerts with `@hubvik/owner`. Press **Send a test alert** and check that it arrives.
+3. Set up alerts with `hubvik/owner`. Press **Send a test alert** and check that it arrives.
 4. Leave practice mode on for at least 7 days. Answer each practice block on the screen, until it says **Ready**.
 5. Try `undo` and `stop`, so you know them before you need them.
 6. Set `dryRun: false`, and pass `read` so that blocks are checked.

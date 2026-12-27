@@ -1,7 +1,7 @@
 {
   "name": "hubvik",
-  "version": "4.6.0",
-  "description": "Per-device network anomaly detection for IoT gateways, smart-home hubs, building-management servers and small appliances. Learns each device's normal behavior and reports deviations. Offline, zero dependencies.",
+  "version": "5.0.0",
+  "description": "Finds attacks on IoT and smart-home devices, and can block them at a Linux gateway. Learns each device's normal network behavior and reports what is wrong. Optional firewall blocking, learning from the owner, and an owner screen with alerts. Offline, zero dependencies.",
   "license": "Apache-2.0",
   "author": "Kathan Patel",
   "engines": {
@@ -14,13 +14,32 @@
       "types": "./src/index.d.ts",
       "import": "./src/index.mjs",
       "require": "./src/index.js"
-    }
+    },
+    "./enforce": {
+      "types": "./enforce/index.d.ts",
+      "import": "./enforce/index.mjs",
+      "require": "./enforce/index.js"
+    },
+    "./learn": {
+      "types": "./learn/index.d.ts",
+      "import": "./learn/index.mjs",
+      "require": "./learn/index.js"
+    },
+    "./owner": {
+      "types": "./owner/index.d.ts",
+      "import": "./owner/index.mjs",
+      "require": "./owner/index.js"
+    },
+    "./package.json": "./package.json"
   },
   "scripts": {
-    "prepack": "cp ../../README.md README.md"
+    "prepack": "node ../../scripts/sync-parts.mjs"
   },
   "files": [
     "src",
+    "enforce",
+    "learn",
+    "owner",
     "README.md",
     "LICENSE",
     "CHANGELOG.md",
@@ -33,7 +52,10 @@
     "anomaly-detection",
     "gateway",
     "network",
-    "edge"
+    "edge",
+    "firewall",
+    "nftables",
+    "smart-home"
   ],
   "dependencies": {},
   "repository": {

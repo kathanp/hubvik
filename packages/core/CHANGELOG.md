@@ -1,5 +1,19 @@
 # Changelog
 
+## 5.0.0
+
+One package. `npm install hubvik` now also brings blocking, learning from the owner, and the owner screen. No new detector row. Thresholds, severities, and detector defaults are unchanged.
+
+**Upgrading from 4.x.** `require('hubvik')` has the same calls and emits the same anomalies. It loads none of the new parts and only reports. The first number changed because the package can now block traffic when the host turns that on.
+
+`hubvik/enforce`: `createEnforcer` turns 11 hard-rule detectors into temporary nftables blocks, and tells the owner through `onNotify`. 10 of them act with no person. `threat-intel-match` waits for one. Two more detectors, `fan-out` and `volume-spike`, slow a device down. Blocks last 10 minutes, then 1 hour, then 24 hours, and the kernel ends them. `createFence` limits a device to allowed places and can hold new devices. `createGroups` keeps groups of devices apart. `checkGateway` tests a gateway and changes nothing. `dryRun` is on by default: same decisions, same messages, no firewall change. The host supplies the function that runs `nft`. `wifi` was not tested on real Wi-Fi.
+
+`hubvik/learn`: `createLearner` counts which blocks were mistakes, remembers the usual places and habits of each device, and says when practice went well enough. It never blocks. It can only make blocking more careful.
+
+`hubvik/owner`: `createOwner` serves a page with Undo, Approve, and Reject, family roles, and what to do first. Alerts go out by phone (ntfy), email, or webhook. Only the same computer can open the page by default, and it needs a password.
+
+The source of these parts was in the 4.6.0 tag as separate packages that were never on npm. The unpacked cap is 1440 KiB (D-186).
+
 ## 4.6.0
 
 One corrected hint. No new detector row. Thresholds, severities, and detector defaults are unchanged.

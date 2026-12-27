@@ -1,6 +1,6 @@
 # Security
 
-hubvik is a detector. It does not block, drop, or modify traffic.
+hubvik is a detector. `require('hubvik')` does not block, drop, or modify traffic. The optional part `hubvik/enforce` can add temporary firewall rules, and only after the host turns practice mode off.
 
 ## Supported versions
 

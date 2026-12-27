@@ -1,5 +1,8 @@
 node_modules
 coverage
+packages/core/enforce
+packages/core/learn
+packages/core/owner
 *.tgz
 package-lock.json
 cursor-kit

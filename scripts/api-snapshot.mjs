@@ -2,7 +2,7 @@
 'use strict';
 
 /**
- * Snapshot the public API of every publishable package.
+ * Snapshot the public API of every publishable package and of each part of hubvik.
  * Default mode compares each snapshot with api/<directory>.api.json and exits 1
  * when a file is missing or different. `--write` replaces those files and exits 0.
  */
@@ -11,6 +11,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { PARTS } from './sync-parts.mjs';
 import { packageDirs } from './workspaces.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -45,13 +46,19 @@ function main() {
  * @returns {{ dirName: string, abs: string, pkg: { name?: string, main?: string, private?: boolean } }[]}
  */
 function publicPackages() {
-  return packageDirs(ROOT)
+  const parts = PARTS.map((part) => ({
+    dirName: part,
+    abs: join(ROOT, part),
+    pkg: { name: `hubvik/${part}` },
+  }));
+  const packages = packageDirs(ROOT)
     .map((dir) => {
       const abs = join(ROOT, dir);
       const pkg = JSON.parse(readFileSync(join(abs, 'package.json'), 'utf8'));
       return { dirName: basename(dir), abs, pkg };
     })
     .filter((row) => row.pkg.private !== true);
+  return [...parts, ...packages];
 }
 
 /**

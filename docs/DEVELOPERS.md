@@ -1,16 +1,24 @@
-> Version: 4.6.0 · Updated: 2026-12-27
+> Version: 5.0.0 · Updated: 2026-12-27
 
 # Building with hubvik
 
-hubvik is a library for a gateway. You feed it observations. It emits events. Your product decides what to do with them. The library does not block, drop, or rewrite traffic.
+hubvik is a library for a gateway. You feed it observations. It emits events. Your product decides what to do with them. `require('hubvik')` does not block, drop, or rewrite traffic.
 
-Status: **hubvik 4.6.0 prototype — not validated on real traffic.** On 2026-12-27, before this version was published, `npm view hubvik dist-tags --json` returned `{ "latest": "4.5.0" }`. `@hubvik/pilot` was not on npm. The library only reports. It does not block, drop, or rewrite traffic. A default engine emits the same live anomalies as 1.6.0. Open gates: the 0.6 gate, the Raspberry Pi 4 bench, the API freeze, the security review, and the 30-day pilot. Do not publish detection rates that this repository did not measure.
+The same package has three optional parts. None of them loads by itself.
+
+| Part             | Main call        | Guide                                       |
+| ---------------- | ---------------- | ------------------------------------------- |
+| `hubvik/enforce` | `createEnforcer` | [`enforce/README.md`](../enforce/README.md) |
+| `hubvik/learn`   | `createLearner`  | [`learn/README.md`](../learn/README.md)     |
+| `hubvik/owner`   | `createOwner`    | [`owner/README.md`](../owner/README.md)     |
+
+Status: **hubvik 5.0.0 prototype — not validated on real traffic.** On 2026-12-27, before this version was published, `npm view hubvik dist-tags --json` returned `{ "latest": "4.6.0" }`. `@hubvik/pilot` was not on npm. `require('hubvik')` only reports. It does not block, drop, or rewrite traffic. Blocking is the optional part `hubvik/enforce`, in practice mode until the host turns it off. A default engine emits the same live anomalies as 1.6.0. Open gates: the 0.6 gate, the Raspberry Pi 4 bench, the API freeze, the security review, and the 30-day pilot. Do not publish detection rates that this repository did not measure.
 
 Planned work that is not in this tree is `docs/SPEC.md` section 0.20.
 
 ## Install
 
-The publishable package is `packages/core` (`hubvik`). It has no runtime dependencies and needs Node.js 22 or newer.
+The publishable package is `packages/core` (`hubvik`). When it is packed, `scripts/sync-parts.mjs` copies `enforce/src`, `learn/src`, `owner/src`, and the root `README.md` into it. Edit only the root folders. The copies are not in git. The package has no runtime dependencies and needs Node.js 22 or newer.
 
 ```js
 const { createEngine, detectors, SEVERITY } = require('hubvik');
@@ -164,7 +172,7 @@ Parsers live in their own packages so core stays dependency-free. None of them c
 
 Added in the 0.9 work, each at 0.1.0 and **UNVERIFIED** (written from documentation, not run on real logs): `adapter-unbound`, `adapter-ipfix`, `adapter-openwrt`, `adapter-nftables`, `adapter-ssdp`, `export-prometheus`, `export-ecs`, `export-mqtt`, `respond-nftables` (renders rule text only, never executes), and `@hubvik/cli`.
 
-`enforce` turns clear attacks into temporary nftables blocks and calls `onNotify` after. The host supplies the function that runs `nft`. `dryRun` is on by default. `mode: 'approve'` waits for a person. `read` turns on the firewall check. `createFence` holds allowed places and new devices. `createGroups` keeps groups apart. `checkGateway` tests a gateway. `owner` is the screen and the alerts, and says what to do first. `learn` scores detectors, learns habits, adds up small signs, and reports when practice went well. `examples/10-owner.js` joins all of them. See [`ENFORCE.md`](ENFORCE.md).
+`hubvik/enforce` turns clear attacks into temporary nftables blocks and calls `onNotify` after. The host supplies the function that runs `nft`. `dryRun` is on by default. `mode: 'approve'` waits for a person. `read` turns on the firewall check. `createFence` holds allowed places and new devices. `createGroups` keeps groups apart. `checkGateway` tests a gateway. `owner` is the screen and the alerts, and says what to do first. `learn` scores detectors, learns habits, adds up small signs, and reports when practice went well. `examples/10-owner.js` joins all of them. See [`ENFORCE.md`](ENFORCE.md).
 
 ```js
 const { createParser } = require('@hubvik/adapter-conntrack');

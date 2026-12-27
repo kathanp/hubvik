@@ -9,6 +9,7 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'n
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { syncParts } from './sync-parts.mjs';
 import { packageDirs } from './workspaces.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -41,6 +42,7 @@ function packAndRun(root) {
   const dir = mkdtempSync(join(tmpdir(), 'hubvik-pack-'));
   try {
     const tarballs = [];
+    syncParts(root);
     for (const workspace of workspaces(root)) {
       const out = execFileSync('npm', ['pack', '--json', '--ignore-scripts'], {
         cwd: workspace,

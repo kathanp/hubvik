@@ -1,8 +1,10 @@
-# @hubvik/enforce
+# hubvik/enforce
 
 Stops a clear attack at the Linux firewall right away, then tells the owner.
 
-`hubvik` finds the problem. This package decides whether it is a clear attack, blocks that one device or address for a limited time, and sends a plain message. No person has to approve first. Every block ends by itself, and a person can undo it.
+It comes with `npm install hubvik`. Nothing else to install.
+
+`hubvik` finds the problem. This part decides whether it is a clear attack, blocks that one device or address for a limited time, and sends a plain message. No person has to approve first. Every block ends by itself, and a person can undo it.
 
 It is a prototype. The rules were checked on a Linux kernel in Docker, not on a real gateway or real traffic.
 
@@ -14,7 +16,7 @@ Practice mode (`dryRun: true`) is the default. It makes the same decisions and s
 
 ```js
 const { createEngine } = require('hubvik');
-const { createEnforcer } = require('@hubvik/enforce');
+const { createEnforcer } = require('hubvik/enforce');
 
 const engine = createEngine({ tiers: ['T0', 'T1'] });
 const enforcer = createEnforcer({
@@ -34,7 +36,7 @@ Run this on a Linux gateway with nftables, as a user that may change the firewal
 
 ```js
 const { execFile } = require('node:child_process');
-const { createEnforcer, checkGateway } = require('@hubvik/enforce');
+const { createEnforcer, checkGateway } = require('hubvik/enforce');
 
 // Runs nft and returns what it prints.
 function read(args, input = '') {
@@ -64,7 +66,7 @@ const enforcer = createEnforcer({
 await enforcer.start();
 ```
 
-This package never runs a command by itself. Only your `run` and `read` functions do. Rules with packet counts need about Linux 5.7 and nftables 0.9.5. `checkGateway` tests that.
+hubvik never runs a command by itself. Only your `run` and `read` functions do. Rules with packet counts need about Linux 5.7 and nftables 0.9.5. `checkGateway` tests that.
 
 To have a person approve each block instead, pass `mode: 'approve'`.
 
@@ -94,7 +96,7 @@ engine.feed(event);
 **Allowed places and new devices.**
 
 ```js
-const { createFence } = require('@hubvik/enforce');
+const { createFence } = require('hubvik/enforce');
 
 const fence = createFence({
   dryRun: false,
@@ -120,7 +122,7 @@ A fence rule runs out after 1 hour unless `tick()` renews it, so a crash frees y
 **Groups that stay apart.**
 
 ```js
-const { createGroups } = require('@hubvik/enforce');
+const { createGroups } = require('hubvik/enforce');
 
 const groups = createGroups({
   dryRun: false,

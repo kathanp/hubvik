@@ -3,7 +3,13 @@ import globals from 'globals';
 
 export default [
   {
-    ignores: ['node_modules/**', 'coverage/**', 'cursor-kit/**', 'eval/data/**'],
+    ignores: [
+      'node_modules/**',
+      'coverage/**',
+      'cursor-kit/**',
+      'eval/data/**',
+      'packages/core/{enforce,learn,owner}/**',
+    ],
   },
   js.configs.recommended,
   {

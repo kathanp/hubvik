@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
-/** One message for the owner. `@hubvik/enforce` sends these to `onNotify`. */
+/** One message for the owner. `hubvik/enforce` sends these to `onNotify`. */
 export interface OwnerNotice {
   ts: number;
   kind: string;

@@ -1,6 +1,6 @@
-# @hubvik/learn
+# hubvik/learn
 
-Learns from the owner's answers and from normal traffic. It is a prototype and has not been used on a real network.
+Learns from the owner's answers and from normal traffic. It comes with `npm install hubvik`. It is a prototype and has not been used on a real network.
 
 It answers four questions:
 
@@ -10,7 +10,7 @@ It answers four questions:
 4. **Is it safe to turn real blocking on?** It counts what happened in practice.
 
 ```js
-const { createLearner } = require('@hubvik/learn');
+const { createLearner } = require('hubvik/learn');
 
 const learner = createLearner({
   onAskFirst: (detector) => enforcer.askFirst(detector, { by: 'learner' }),

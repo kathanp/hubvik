@@ -2,6 +2,7 @@
 
 // The owner screen, the learner, the fence, and device groups, joined to the enforcer.
 // Practice mode is the default, so nothing on this computer changes.
+// In your own app, after npm install hubvik, use require('hubvik'), require('hubvik/enforce'), and so on.
 //
 //   node examples/10-owner.js          a short demo that ends by itself
 //   node examples/10-owner.js --open   keeps the screen open in your browser

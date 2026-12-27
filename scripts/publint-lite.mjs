@@ -8,6 +8,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { syncParts } from './sync-parts.mjs';
 import { packageDirs } from './workspaces.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -20,6 +21,7 @@ function fail(message) {
   process.exitCode = 1;
 }
 
+syncParts(ROOT);
 for (const name of packageDirs(ROOT)) {
   const dir = join(ROOT, name);
   const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
@@ -37,6 +39,11 @@ for (const name of packageDirs(ROOT)) {
   }
   for (const rel of [pkg.main, pkg.types, entry && entry.import, entry && entry.require]) {
     if (typeof rel !== 'string' || !existsSync(join(dir, rel))) fail(`${name} missing file ${rel}`);
+  }
+  for (const [path, target] of Object.entries(pkg.exports || {})) {
+    for (const rel of typeof target === 'string' ? [target] : Object.values(target)) {
+      if (!existsSync(join(dir, rel))) fail(`${name} exports["${path}"] missing file ${rel}`);
+    }
   }
 }
 

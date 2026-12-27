@@ -1,9 +1,9 @@
-# @hubvik/owner
+# hubvik/owner
 
-A small screen and ready-made alerts for `@hubvik/enforce`. The owner sees what was blocked, can undo it with one button, and gets a short summary each week. It is a prototype.
+A small screen and ready-made alerts for `hubvik/enforce`. The owner sees what was blocked, can undo it with one button, and gets a short summary each week. It comes with `npm install hubvik`. It is a prototype.
 
 ```js
-const { createOwner, phoneChannel, emailChannel } = require('@hubvik/owner');
+const { createOwner, phoneChannel, emailChannel } = require('hubvik/owner');
 
 const owner = createOwner({
   password: process.env.HUBVIK_PASSWORD, // at least 12 characters
@@ -67,7 +67,7 @@ Everyone types only a password, so each person needs a different one. At most 16
 ## Encrypted connection
 
 ```js
-const { createCertificate } = require('@hubvik/owner');
+const { createCertificate } = require('hubvik/owner');
 
 const { key, cert, fingerprint } = createCertificate({ hosts: ['192.168.1.1'] });
 await owner.listen({ host: '0.0.0.0', hosts: ['192.168.1.1'], tls: { key, cert } });

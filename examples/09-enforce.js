@@ -2,6 +2,7 @@
 
 // A camera scans the network. The enforcer decides by itself and tells the owner.
 // Practice mode is the default, so nothing on this computer changes.
+// In your own app, after npm install hubvik, use require('hubvik') and require('hubvik/enforce').
 
 const { createEngine } = require('../packages/core/src/index.js');
 const { createEnforcer } = require('../enforce/src/index.js');

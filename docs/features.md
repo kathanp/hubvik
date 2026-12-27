@@ -1,16 +1,16 @@
-> Version: 4.6.0 · Updated: 2026-12-27
+> Version: 5.0.0 · Updated: 2026-12-27
 
 # hubvik — what it does and what it is not
 
-hubvik is a **detector library**, not a protection appliance. It watches per-device network behavior on a gateway, emits reports when that behavior looks wrong, and **never** changes the traffic itself.
+hubvik is a **detector library**, with optional blocking. The engine watches per-device network behavior on a gateway, emits reports when that behavior looks wrong, and **never** changes the traffic itself. `hubvik/enforce` can block a clear attack at the Linux firewall, and only after the host loads it and turns practice mode off.
 
-That boundary is normal for a serious npm package. Respected security packages on npm are narrow libraries (hashing, JWT, headers, rate limits, dep scanning). They harden one layer; they do not turn `npm install` into a firewall, IPS, EDR, or “you’re safe now” product. Real IoT/OT network security is sold as platforms, not as one blocking npm module.
+Installing it does not make a network safe. `npm install` changes no firewall, and a developer has to connect it to a gateway’s logs. It is not an IPS, an EDR, or a “you’re safe now” product.
 
-Status: **hubvik 4.6.0 prototype — not validated on real traffic.** On 2026-12-27, before this version was published, `npm view hubvik dist-tags --json` returned `{ "latest": "4.5.0" }`. `@hubvik/pilot` was not on npm. The library only reports. It does not block, drop, or rewrite traffic. A default engine emits the same live anomalies as 1.6.0. Open gates: the 0.6 gate, the Raspberry Pi 4 bench, the API freeze, the security review, and the 30-day pilot.
+Status: **hubvik 5.0.0 prototype — not validated on real traffic.** On 2026-12-27, before this version was published, `npm view hubvik dist-tags --json` returned `{ "latest": "4.6.0" }`. `@hubvik/pilot` was not on npm. `require('hubvik')` only reports. It does not block, drop, or rewrite traffic. Blocking is the optional part `hubvik/enforce`, in practice mode until the host turns it off. A default engine emits the same live anomalies as 1.6.0. Open gates: the 0.6 gate, the Raspberry Pi 4 bench, the API freeze, the security review, and the 30-day pilot.
 
 ## Roadmap
 
-3.3.0 through 4.6.0 are in this tree. 4.6.0 corrects one response hint and carries the separate blocking packages. The twenty 0.21 detector names are not. Each npm tag is one large release. Work that belongs in a version stays in that version (D-158, D-161, D-167, D-168, D-184). A new detector file still waits until C10 row 0.6 is ticked.
+3.3.0 through 5.0.0 are in this tree. 5.0.0 is one package with blocking, learning, and the owner screen as optional parts. The twenty 0.21 detector names are not. Each npm tag is one large release. Work that belongs in a version stays in that version (D-158, D-161, D-167, D-168, D-184, D-185). A new detector file still waits until C10 row 0.6 is ticked.
 
 - [x] 3.3.0 J1. Freeze the detector list so a new detector file fails the check while the 0.6 gate is open.
 - [x] 3.3.0 J2. Split evaluation captures into tune and holdout, and write a per-detector scorecard that only proposes.
@@ -28,7 +28,8 @@ Status: **hubvik 4.6.0 prototype — not validated on real traffic.** On 2026-12
 - [x] 4.3.0 The install proves what this host can see. `doctor` names which 4.0.0 behaviors the logs still leave blind, returns the smallest adapter set and one options object, and runs that plan on a throwaway engine. The engine does not assign a class.
 - [x] 4.4.0 A signed attestation. `attest({ key, bench })` writes engine version, options hash, coverage, and fired or blind per canned scenario. `verifyAttestation` checks the signature. The document has no detection-rate field. Bench lines are the measurements from that gate.
 - [x] 4.5.0 The household record. The host sets a display name and a group. The library does not invent rooms. `timeline` and `attention` survive a restart. An acknowledged item stays acknowledged. `changes` can be taken against a mark the screen stored. `record`, `device`, `group`, and `sinceMark` read facts already stored. `exportRecord` signs that record.
-- [x] 4.6.0 With `responseHints: true`, the `horizontal-scan` hint is `isolate-device`. The library still only reports. The source of `@hubvik/enforce`, `@hubvik/learn`, and `@hubvik/owner` 0.1.0 is in this tag. They are separate packages, and their first npm publish is manual.
+- [x] 4.6.0 With `responseHints: true`, the `horizontal-scan` hint is `isolate-device`. The library still only reports. The source of `@hubvik/enforce`, `@hubvik/learn`, and `@hubvik/owner` 0.1.0 is in this tag. They were separate packages in that tag and were never on npm.
+- [x] 5.0.0 One package. `hubvik/enforce`, `hubvik/learn`, and `hubvik/owner` ship inside `hubvik`. `require('hubvik')` loads none of them and only reports, as before. No detector, threshold, or severity changed.
 
 ## Validation status
 
@@ -75,9 +76,9 @@ Every detector id is in the catalog at the end of this file. Each id has one fil
 | Spoofing                  | Source spoof, TTL, LLMNR or NBNS poison, ICMP redirect, DNS answer mismatch                                                                |
 | Posture                   | Risky listeners, cleartext auth, weak TLS, WAN exposed, class violation                                                                    |
 
-## Blocking, in a separate package
+## Blocking, in optional parts
 
-`hubvik` only reports. `@hubvik/enforce` stops a clear attack at the Linux firewall at once and then tells the owner. 10 hard-rule detectors block with no person, and `threat-intel-match` waits for one. Each block is temporary and can be undone. Practice mode is the default and changes nothing. It can also slow a suspicious device, limit a device to allowed places, hold new devices, keep groups of devices apart, and check once a minute that its blocks are really there. `@hubvik/owner` adds a screen and alerts. `@hubvik/learn` remembers mistakes, usual places, and habits, and says when practice went well. They are not on npm yet. Guide: [`ENFORCE.md`](ENFORCE.md).
+`require('hubvik')` only reports. `hubvik/enforce` stops a clear attack at the Linux firewall at once and then tells the owner. 10 hard-rule detectors block with no person, and `threat-intel-match` waits for one. Each block is temporary and can be undone. Practice mode is the default and changes nothing. It can also slow a suspicious device, limit a device to allowed places, hold new devices, keep groups of devices apart, and check once a minute that its blocks are really there. `hubvik/owner` adds a screen and alerts. `hubvik/learn` remembers mistakes, usual places, and habits, and says when practice went well. All of them come with `npm install hubvik`. Guide: [`ENFORCE.md`](ENFORCE.md).
 
 ## What it does
 
@@ -87,9 +88,9 @@ Runs on IoT gateways, smart-home hubs, building-management servers, and OpenWrt-
 2. [x] Compares live traffic to that baseline and to hard rules / known-bad patterns when configured.
 3. [x] Emits structured events (`anomaly`, and related signals such as incidents when enabled) so the **host product** can log, page, quarantine, or ignore them.
 
-**Report-only (binding):** hubvik does not block, drop, or rewrite traffic. Your host product decides what to do with reports.
+**Report-only engine (binding):** `require('hubvik')` does not block, drop, or rewrite traffic. Your host product decides what to do with reports. This table is about that engine. `hubvik/enforce` is the only part that can change a firewall.
 
-| hubvik does                                        | hubvik does not                         |
+| The engine does                                    | The engine does not                     |
 | -------------------------------------------------- | --------------------------------------- |
 | Accept events (`feed`, `flush`, `tick`)            | Capture packets itself                  |
 | Maintain per-device baselines                      | Sit in the forwarding path              |
@@ -347,7 +348,7 @@ That’s how you learn **which** detectors fail in the wild without turning npm 
 
 ## Detector catalog
 
-Generated by `scripts/spec-coverage.mjs` from the detector rows and the detector files. Core 4.6.0. Do not edit this section by hand.
+Generated by `scripts/spec-coverage.mjs` from the detector rows and the detector files. Core 5.0.0. Do not edit this section by hand.
 
 The last column is yes when the row Release is at or below this package version. A later Release is no even when its file is already in the tree. Those files are absent from "Not yet implemented".
 

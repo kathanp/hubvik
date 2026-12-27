@@ -14,7 +14,7 @@ Source of truth: `docs/SPEC.md`. Build order is Part E of that file, or `docs/AU
 - Never add a runtime dependency to `packages/core`. `dependencies` must stay `{}`. devDependencies go in the repo root only.
 - Never change a detector threshold, default, severity or formula without updating `docs/SPEC.md` in the same commit and noting it in `CHANGELOG.md`.
 - Never weaken, skip (`test.skip`, `todo`) or delete a failing test to make a gate pass. Fix the code, or stop and report.
-- Never block, drop or modify traffic. The library only reports.
+- Never block, drop or modify traffic outside `enforce/`. `require('hubvik')` only reports. Blocking happens only in `enforce/`, only when the host loads `hubvik/enforce`, and practice mode stays the default. (D-185)
 - Never invent facts in docs (detection rates, benchmarks, dataset results). Only publish numbers produced by scripts in this repo.
 
 ## Always

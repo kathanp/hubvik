@@ -1,5 +1,11 @@
 node_modules/
 coverage/
+
+# Copies made by scripts/sync-parts.mjs. Edit enforce/, learn/, and owner/ in the root folder.
+packages/core/enforce/
+packages/core/learn/
+packages/core/owner/
+
 *.tgz
 eval/data/
 eval/.cache/

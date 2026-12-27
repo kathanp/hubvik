@@ -22,7 +22,7 @@ Earlier drafts, newest first.
 
 3.2 (2026-10-20) added 0.6, 0.7, WP-28 to WP-38, and Q-14 to Q-19. 3.1 (2026-10-18) added 0.5, B21, Part F, and WP-11 to WP-26. 3.0 (2026-10-17) added Part 0, A2.3, A4.1, A7.1, B20, C6, and Part E.
 
-**Start here (3.9).** Read 0.20 first. It is the roadmap from 3.3.0 through 4.6.0. 3.3.0, 3.4.0, and 3.5.0 are built. 4.0.0 ships the four household reads. 4.1.0 ships the past reads. 4.2.0 ships the signed daily sketches. 4.3.0 ships the setup plan from `doctor`. 4.4.0 ships the signed attestation. 4.5.0 ships the household record. 4.6.0 ships the corrected `horizontal-scan` hint and the source of the 0.23 packages. The twenty 0.21 detector names are planned and not built. Then read 0.19. It records deviations as of 2026-10-31 and changes no behavior. Then read 0.6, 0.7, 0.8 and 0.9. 0.6 and 0.7 say what is true about the tree on 2026-10-20 and how AUTOPILOT reads this file. 0.8 says what 3.3 adds. 0.9 says what 3.4 adds and what may be built while the 0.6 gate is open. The 3.4 work packages are WP-52 to WP-58 in Part E. Part H specifies them.
+**Start here (3.9).** Read 0.20 first. It is the roadmap from 3.3.0 through 5.0.0. 3.3.0, 3.4.0, and 3.5.0 are built. 4.0.0 ships the four household reads. 4.1.0 ships the past reads. 4.2.0 ships the signed daily sketches. 4.3.0 ships the setup plan from `doctor`. 4.4.0 ships the signed attestation. 4.5.0 ships the household record. 4.6.0 ships the corrected `horizontal-scan` hint and the source of the 0.23 packages. 5.0.0 ships them inside `hubvik`. The twenty 0.21 detector names are planned and not built. Then read 0.19. It records deviations as of 2026-10-31 and changes no behavior. Then read 0.6, 0.7, 0.8 and 0.9. 0.6 and 0.7 say what is true about the tree on 2026-10-20 and how AUTOPILOT reads this file. 0.8 says what 3.3 adds. 0.9 says what 3.4 adds and what may be built while the 0.6 gate is open. The 3.4 work packages are WP-52 to WP-58 in Part E. Part H specifies them.
 
 **How to read this.** Part 0 says what is wrong with the current tree and must be fixed before anything new is built. Part A is the engine. Part B is every detector worth building, each tagged with the release it belongs in and the input it needs. Part C covers scoring, operations, evaluation and the roadmap. Part D lists what is deliberately left out. **Part E is the ordered work list for the coding agent.** Part F (3.1) specifies advanced engine capabilities; its work packages are WP-11 to WP-26. Part G (3.3) specifies false-positive reduction, evidence fusion, integrity and advanced statistical capabilities; its work packages are WP-39 to WP-51. Part H (3.4) specifies sequential alert control and contagion; its work packages are WP-52 to WP-58. Part J (planned) specifies evidence, noise, and operator intelligence for 3.3.0 to 3.5.0; its work packages are WP-61 to WP-69. Appendix B lists the sources behind every threat claim in this file.
 
@@ -108,9 +108,9 @@ These are not new features. They are places where the shipped behavior cannot do
 - [x] `@hubvik/trail` 0.1.0 — host-local trail file. No bundled hosts.
 - [x] `@hubvik/decisions-file` 0.1.0 — host-local decisions file. No ban.
 - [x] `@hubvik/rules-file` 0.1.0 — host-local JSON rules. No regular expressions.
-- [x] `@hubvik/owner` 0.1.0 — owner screen and alerts (0.23.4). In the 4.6.0 tag (D-184). Not on npm: the first publish is manual
-- [x] `@hubvik/learn` 0.1.0 — trust scores and usual places (0.23.5). In the 4.6.0 tag (D-184). Not on npm: the first publish is manual
-- [x] `@hubvik/enforce` 0.1.0 — automatic, temporary nftables blocks (0.23). In the 4.6.0 tag (D-184). Not on npm: the first publish is manual
+- [x] `hubvik/owner` — owner screen and alerts (0.23.4). A part of the `hubvik` package since 5.0.0 (D-185)
+- [x] `hubvik/learn` — trust scores and usual places (0.23.5). A part of the `hubvik` package since 5.0.0 (D-185)
+- [x] `hubvik/enforce` — automatic, temporary nftables blocks (0.23). A part of the `hubvik` package since 5.0.0 (D-185)
 - [x] `eval/` harness
   - [x] IoT-23 joiner
   - [x] CICIoT2023 joiner
@@ -521,11 +521,11 @@ These notes record what the tree contains while a gate or a question is still op
 - Q-36. `hubvik` 3.2.0 is on npm while Q-14 is open and the release check lists a missing disclosure email as a blocker. `packages/core/SECURITY.md` has no disclosure email.
 - Q-35. The bogon-destination severity decision used the same IoT-23 malware capture the false-positive rate is measured on.
 
-## 0.20 Roadmap 3.3.0 to 4.6.0 (3.3.0, 3.4.0, and 3.5.0 are built)
+## 0.20 Roadmap 3.3.0 to 5.0.0 (3.3.0, 3.4.0, and 3.5.0 are built)
 
-3.3.0, 3.4.0, 3.5.0, the 4.0.0 household reads, the 4.1.0 past reads, the 4.2.0 sketches, the 4.3.0 setup plan, the 4.4.0 signed attestation, the 4.5.0 household record, and the 4.6.0 hint fix are in this tree. The twenty 0.21 detector names are not. This section adds no detector row. Rule 0.1 and the detector freeze stay in force: no new detector file until C10 row 0.6 is ticked.
+3.3.0, 3.4.0, 3.5.0, the 4.0.0 household reads, the 4.1.0 past reads, the 4.2.0 sketches, the 4.3.0 setup plan, the 4.4.0 signed attestation, the 4.5.0 household record, the 4.6.0 hint fix, and the 5.0.0 single package are in this tree. The twenty 0.21 detector names are not. This section adds no detector row. Rule 0.1 and the detector freeze stay in force: no new detector file until C10 row 0.6 is ticked.
 
-The goal is to make hubvik proven and useful, not larger. Evidence comes first (3.3.0). Noise and explanation come next (3.4.0). 3.5.0 is one item, J9 (WP-69): a coverage map, a pipeline self-test, a lock-readiness score, and a host-supplied signed device-model pack. The pack is off unless the host loads it. The package ships no model file, because there is no pilot corpus. 3.5.0 does not wait for the 30-day pilot (D-147). Families stay opt-in until that pilot. The score is 100 or 0 (D-159). Partial weights are not used. The pack does not add a detector row (D-156). The current tree is 4.6.0 (D-184). The twenty 0.21 detector names stay unfiled until C10 row 0.6 is ticked. Each npm tag is one large release. Work that belongs in a version stays in that version. It does not become the next version number (D-158).
+The goal is to make hubvik proven and useful, not larger. Evidence comes first (3.3.0). Noise and explanation come next (3.4.0). 3.5.0 is one item, J9 (WP-69): a coverage map, a pipeline self-test, a lock-readiness score, and a host-supplied signed device-model pack. The pack is off unless the host loads it. The package ships no model file, because there is no pilot corpus. 3.5.0 does not wait for the 30-day pilot (D-147). Families stay opt-in until that pilot. The score is 100 or 0 (D-159). Partial weights are not used. The pack does not add a detector row (D-156). The current tree is 5.0.0 (D-185). The twenty 0.21 detector names stay unfiled until C10 row 0.6 is ticked. Each npm tag is one large release. Work that belongs in a version stays in that version. It does not become the next version number (D-158).
 
 No sentence here is a detection rate or a false-positive rate. Targets below are behavior. They are not measurements.
 
@@ -541,6 +541,7 @@ No sentence here is a detection rate or a false-positive rate. Targets below are
 | 4.4.0   | 0.22                   | the 4.3.0 gate met                                                                                   | 4.3.0                              |
 | 4.5.0   | 0.22                   | the 4.4.0 gate met                                                                                   | 4.4.0                              |
 | 4.6.0   | 0.23                   | the 4.5.0 gate met                                                                                   | 4.5.0                              |
+| 5.0.0   | 0.23                   | the 4.6.0 gate met                                                                                   | 4.6.0                              |
 
 Part J specifies 3.3.0 through 3.5.0. Section 0.21 is the next release, 4.0.0. Section 0.22 is the planned majors after it (D-161). The signed model pack is part of J9 (D-156). A new detector file still waits until C10 row 0.6 is ticked.
 
@@ -676,9 +677,11 @@ These reads and writes are in this tree (D-168). They do not emit on the live en
 
 Each version's gate is the previous version's gate, then `npm run gate` green on that version's tree. No new detector row is live. D-85 is unchanged.
 
-## 0.23 Blocking, outside the core (2026-12-26)
+## 0.23 Blocking, in optional parts (2026-12-26)
 
-`hubvik` still only reports. It does not block, drop, or rewrite traffic, and this section changes no detector, threshold, or severity. `@hubvik/enforce` is a separate, optional package. It blocks a clear attack at once, for a limited time, and tells the owner after (D-173).
+`require('hubvik')` still only reports. It does not block, drop, or rewrite traffic, and this section changes no detector, threshold, or severity. `hubvik/enforce` is an optional part of the same npm package (D-185). It blocks a clear attack at once, for a limited time, and tells the owner after (D-173).
+
+The source of the parts is in the root folders `enforce/`, `learn/`, and `owner/`. `scripts/sync-parts.mjs` copies each `src` folder into `packages/core` before a pack. The engine never loads a part, and a test checks that on the packed package. A part never starts a process. Practice mode (`dryRun: true`) stays the default.
 
 ### 0.23.1 Behavior
 
@@ -704,7 +707,7 @@ Each version's gate is the previous version's gate, then `npm run gate` green on
 - When `run` fails or takes longer than `runTimeoutMs`, the block is listed as `unconfirmed`. An automatic one is retried.
 - `restore` checks every row again, including against `protect`. One bad row rejects the document. A checkpoint from `dryRun: true` is ignored when `dryRun` is false. The document is not signed, so the host keeps it private.
 
-### 0.23.2 Defaults shipped in `@hubvik/enforce` 0.1.0 (D-171, D-174)
+### 0.23.2 Defaults of `hubvik/enforce` (D-171, D-174)
 
 | Option           | Default                   | Meaning                                                                        |
 | ---------------- | ------------------------- | ------------------------------------------------------------------------------ |
@@ -738,11 +741,11 @@ In `eval/results/scorecard.json`, none of the 11 detectors has a false positive 
 - `createFence` keeps its rules in `inet hubvik_fence`. A place is an address, a range, a name, or `*.name`. Names open the addresses in DNS answers for `addressMs` 86400000. An answer with a private or special address opens nothing. Every rule has a `leaseMs` 3600000 timeout that `tick` renews, and allowed places outlast the limit by 120 seconds, so a crash frees the device.
 - `newDevices` is `off` by default. `report` asks. `hold` cuts an unknown device off until `welcome`.
 - Fence caps: `maxFenced` 64, `maxPlaces` 128, `maxAddresses` 256, `maxWaiting` 64, `maxKnown` 4096, `auditCap` 1000. `notifyMs` is 86400000 and `runTimeoutMs` is 10000.
-- `@hubvik/owner` listens on 127.0.0.1 by default and encrypts only with `listen({ tls })`. It needs a password of at least 12 characters, checks `Host` and `Origin`, uses a token in each form, runs no script, and locks an address for 15 minutes after 5 wrong passwords. Alerts are tried 4 times.
+- `hubvik/owner` listens on 127.0.0.1 by default and encrypts only with `listen({ tls })`. It needs a password of at least 12 characters, checks `Host` and `Origin`, uses a token in each form, runs no script, and locks an address for 15 minutes after 5 wrong passwords. Alerts are tried 4 times.
 
 ### 0.23.5 Learning (D-177)
 
-- `@hubvik/learn` never blocks. Trust is `(right + 1) / (right + wrong + 2)`. One device gives one vote per detector per day, and the last answer counts. An unanswered block changes nothing.
+- `hubvik/learn` never blocks. Trust is `(right + 1) / (right + wrong + 2)`. One device gives one vote per detector per day, and the last answer counts. An unanswered block changes nothing.
 - A detector asks first when `wrong` is at least `minWrong` 2 and at least `maxWrongShare` 0.2 of its answers.
 - A place is suggested after `minDays` 3 different days, once the device was watched for `learnDays` 7 days. A hard rule other than `bogon-destination` drops places first seen in the last `distrustMs` 86400000, and stops learning for the same time.
 - Caps: `maxDevices` 512, `maxPlaces` 256. A full place list stops learning.
@@ -1790,12 +1793,13 @@ Short lab captures make FP-per-day estimates weak. They support the 0.6 gate. Th
 hubvik/                 (core, npm tarball)
   src/index.js  src/index.d.ts
   src/engine/   src/detectors/<id>.js   src/data/psl.json  src/data/attack-map.json
+  enforce/  learn/  owner/   (copied from the root folders when packed)
   README.md LICENSE CHANGELOG.md SECURITY.md
 repo only (not published): test/ eval/ bench/ examples/ fuzz/
 separate packages: @hubvik/adapter-*, @hubvik/export-*
 ```
 
-`package.json`: `exports` with `types` + `require`; `files` whitelist; `repository`, `bugs`, `homepage`; `engines.node >= 22`; `sideEffects: false`. Check with `npm pack --dry-run` before each publish. The unpacked core cap in `scripts/pack-check.mjs` is 1120 * 1024 bytes. D-86 recorded 900 KB. D-111 records the 956 KiB cap and the 3.1.0 changelog figure of 971688 bytes unpacked. D-152 records the 1024 KiB cap. D-163 records the 1088 KiB cap. D-169 records the 1120 KiB cap. The 3.4.0 pack measured 1014694 bytes unpacked. The 3.5.0 pack measured 1035842 bytes unpacked. The 4.0.0 pack measured 1048565 bytes unpacked. The 4.1.0 pack measured 1065119 bytes unpacked. The 4.2.0 pack measured 1080770 bytes unpacked. The 4.3.0 pack measured 1093500 bytes unpacked. The 4.4.0 pack measured 1100510 bytes unpacked. The 4.5.0 pack measured 1131978 bytes unpacked. The measured unpacked size on 2026-10-22 was 824522 bytes. OpenWrt-class hosts that run Node have far more flash, and Node itself is > 30 MB. No packed file may exceed 60 KB. `src/data/` must total at most 200 KB. `src/engine/engine.js` is no longer exempt (D-35).
+`package.json`: `exports` with `types` + `require`; `files` whitelist; `repository`, `bugs`, `homepage`; `engines.node >= 22`; `sideEffects: false`. Check with `npm pack --dry-run` before each publish. The unpacked core cap in `scripts/pack-check.mjs` is 1440 * 1024 bytes. D-86 recorded 900 KB. D-111 records the 956 KiB cap and the 3.1.0 changelog figure of 971688 bytes unpacked. D-152 records the 1024 KiB cap. D-163 records the 1088 KiB cap. D-169 records the 1120 KiB cap. D-186 records the 1440 KiB cap. The 3.4.0 pack measured 1014694 bytes unpacked. The 3.5.0 pack measured 1035842 bytes unpacked. The 4.0.0 pack measured 1048565 bytes unpacked. The 4.1.0 pack measured 1065119 bytes unpacked. The 4.2.0 pack measured 1080770 bytes unpacked. The 4.3.0 pack measured 1093500 bytes unpacked. The 4.4.0 pack measured 1100510 bytes unpacked. The 4.5.0 pack measured 1131978 bytes unpacked. The 5.0.0 pack measured 1416140 bytes unpacked. The measured unpacked size on 2026-10-22 was 824522 bytes. OpenWrt-class hosts that run Node have far more flash, and Node itself is > 30 MB. No packed file may exceed 60 KB. `src/data/` must total at most 200 KB. `src/engine/engine.js` is no longer exempt (D-35).
 
 ## C9. Versioning
 
@@ -1835,6 +1839,7 @@ Rows 0.1–0.4 are history. Their gate column records what was planned; the **Me
 | **4.4.0** | `attest` writes one signed self-test document: engine version, options hash, coverage summary, fired or blind per canned scenario, and the bench lines the caller already measured. `verifyAttestation` checks the signature and the hash. No detection-rate field. The live engine emits nothing from `attest` | the 4.3.0 gate met                                                                                                                                                                                                      | [x]                                                                                                                                                    |
 | **4.5.0** | The household record is in this tree. The host sets a display name and a group. `timeline` and `attention` survive restart. Acknowledgements stick. `record`, `device`, `group`, `mark`, and `sinceMark` read facts already stored. `exportRecord` signs that record. No detector file. No detection-rate field | the 4.4.0 gate met                                                                                                                                                                                                      | [x]                                                                                                                                                    |
 | **4.6.0** | With `responseHints: true` the `horizontal-scan` hint is `isolate-device`. The source of `@hubvik/enforce`, `@hubvik/learn`, and `@hubvik/owner` 0.1.0 is in the tag (0.23). Core still only reports. No detector file                                                                                          | the 4.5.0 gate met                                                                                                                                                                                                      | [x]                                                                                                                                                    |
+| **5.0.0** | One npm package. `hubvik/enforce`, `hubvik/learn`, and `hubvik/owner` are optional parts of `hubvik` (0.23, D-185). `require('hubvik')` loads none of them and still only reports. No detector file. No threshold change                                                                                        | the 4.6.0 gate met                                                                                                                                                                                                      | [x]                                                                                                                                                    |
 
 ---
 
@@ -2791,7 +2796,7 @@ No work package. The signed device-model pack is part of J9 (D-156). A new detec
 | Payload signatures / DPI                                            | Suricata and Snort already do this with thousands of maintained rules. Use their output as T3 input instead of competing.                                                                                                                                                                                            |
 | Deep-learning anomaly models in core                                | Need training data per device type, are hard to explain to an operator, and would break the zero-dependency and small-memory goals. If wanted later: a separate `@hubvik/ml` package that consumes the same events and emits `anomaly` with `confidence`. Must beat the statistical detectors on C6 metrics to ship. |
 | Packet capture                                                      | Needs native bindings and root. The gateway already has better tools (conntrack, eBPF, Zeek).                                                                                                                                                                                                                        |
-| Automatic blocking                                                  | A false positive on a lock, alarm or medical device can cause real harm. The core never does. `@hubvik/enforce` does, outside the core, with `dryRun` on by default and a `protect` list (0.23).                                                                                                                     |
+| Automatic blocking                                                  | A false positive on a lock, alarm or medical device can cause real harm. The engine never does. `hubvik/enforce` does, as an optional part, with `dryRun` on by default and a `protect` list (0.23).                                                                                                                 |
 | TLS interception                                                    | Breaks device certificate pinning, creates a huge liability, and is unnecessary for metadata detection.                                                                                                                                                                                                              |
 | Bundled threat feeds                                                | License terms and API key rules change. A stale feed baked into an npm package is worse than none.                                                                                                                                                                                                                   |
 | Automatic class assignment                                          | A pre-infected device would choose its own class. F9 only suggests; the host or operator confirms.                                                                                                                                                                                                                   |

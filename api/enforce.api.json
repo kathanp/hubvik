@@ -1,5 +1,5 @@
 {
-  "name": "@hubvik/enforce",
+  "name": "hubvik/enforce",
   "exports": [
     "EnforceError",
     "PLAYBOOK",
