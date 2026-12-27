@@ -5,12 +5,12 @@
  * Check the publish fields of every public package. Does not publish.
  */
 
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { packageDirs } from './workspaces.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const PACKAGES = join(ROOT, 'packages');
 
 /**
  * @param {string} message
@@ -20,12 +20,9 @@ function fail(message) {
   process.exitCode = 1;
 }
 
-for (const name of readdirSync(PACKAGES).sort()) {
-  const dir = join(PACKAGES, name);
-  if (!statSync(dir).isDirectory()) continue;
-  const pkgPath = join(dir, 'package.json');
-  if (!existsSync(pkgPath)) continue;
-  const pkg = JSON.parse(readFileSync(pkgPath, 'utf8'));
+for (const name of packageDirs(ROOT)) {
+  const dir = join(ROOT, name);
+  const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
   if (pkg.private === true) continue;
   if (typeof pkg.name !== 'string' || pkg.name.length === 0) fail(`${name} missing name`);
   if (typeof pkg.version !== 'string') fail(`${name} missing version`);

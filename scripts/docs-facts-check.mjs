@@ -7,6 +7,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { packageDirs } from './workspaces.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
@@ -69,11 +70,8 @@ function walkMd(dir, out) {
 function packageVersions() {
   /** @type {Map<string, string>} */
   const versions = new Map();
-  const root = join(ROOT, 'packages');
-  for (const name of readdirSync(root)) {
-    const pkgPath = join(root, name, 'package.json');
-    if (!existsSync(pkgPath)) continue;
-    const pkg = JSON.parse(readFileSync(pkgPath, 'utf8'));
+  for (const dir of packageDirs(ROOT)) {
+    const pkg = JSON.parse(read(join(dir, 'package.json')));
     versions.set(pkg.name, pkg.version);
   }
   return versions;

@@ -37,6 +37,18 @@
     "packages/*": {
       "entry": ["src/index.js", "src/index.mjs", "src/*.js", "test/**/*.js"],
       "project": ["src/**/*.js", "test/**/*.js"]
+    },
+    "enforce": {
+      "entry": ["src/index.js", "src/index.mjs", "src/*.js", "test/**/*.js"],
+      "project": ["src/**/*.js", "test/**/*.js"]
+    },
+    "learn": {
+      "entry": ["src/index.js", "src/index.mjs", "src/*.js", "test/**/*.js"],
+      "project": ["src/**/*.js", "test/**/*.js"]
+    },
+    "owner": {
+      "entry": ["src/index.js", "src/index.mjs", "src/*.js", "test/**/*.js"],
+      "project": ["src/**/*.js", "test/**/*.js"]
     }
   }
 }

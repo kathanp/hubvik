@@ -2,18 +2,18 @@
 'use strict';
 
 /**
- * Snapshot the public API of every publishable package under packages/.
+ * Snapshot the public API of every publishable package.
  * Default mode compares each snapshot with api/<directory>.api.json and exits 1
  * when a file is missing or different. `--write` replaces those files and exits 0.
  */
 
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { packageDirs } from './workspaces.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const PACKAGES = join(ROOT, 'packages');
 const API_DIR = join(ROOT, 'api');
 const SKIP_EXPORTS = new Set(['__proto__', 'constructor', 'prototype']);
 
@@ -41,20 +41,15 @@ function main() {
 }
 
 /**
- * Directories under packages/ whose package.json is not private.
+ * Package folders whose package.json is not private.
  * @returns {{ dirName: string, abs: string, pkg: { name?: string, main?: string, private?: boolean } }[]}
  */
 function publicPackages() {
-  return readdirSync(PACKAGES)
-    .filter((name) => {
-      const abs = join(PACKAGES, name);
-      return statSync(abs).isDirectory() && existsSync(join(abs, 'package.json'));
-    })
-    .sort()
-    .map((dirName) => {
-      const abs = join(PACKAGES, dirName);
+  return packageDirs(ROOT)
+    .map((dir) => {
+      const abs = join(ROOT, dir);
       const pkg = JSON.parse(readFileSync(join(abs, 'package.json'), 'utf8'));
-      return { dirName, abs, pkg };
+      return { dirName: basename(dir), abs, pkg };
     })
     .filter((row) => row.pkg.private !== true);
 }

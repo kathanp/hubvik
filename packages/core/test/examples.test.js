@@ -19,6 +19,7 @@ test('examples 01 through 09 run', () => {
     '07-rules.js',
     '08-summary.js',
     '09-enforce.js',
+    '10-owner.js',
   ]);
   for (const name of files) {
     execFileSync(process.execPath, [`examples/${name}`], { encoding: 'utf8' });

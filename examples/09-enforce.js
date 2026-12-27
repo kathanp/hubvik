@@ -1,22 +1,25 @@
 'use strict';
 
-// A camera scans the network. The enforcer shows what it would block.
-// Dry-run: nothing on this computer changes.
+// A camera scans the network. The enforcer decides by itself and tells the owner.
+// Practice mode is the default, so nothing on this computer changes.
 
 const { createEngine } = require('../packages/core/src/index.js');
-const { createEnforcer } = require('../packages/enforce/src/index.js');
+const { createEnforcer } = require('../enforce/src/index.js');
 
 const CAMERA = 'aa:bb:cc:dd:ee:01';
 const say = (/** @type {string} */ text) => process.stdout.write(`${text}\n`);
 
 async function main() {
-  const enforcer = createEnforcer();
+  const enforcer = createEnforcer({
+    nameOf: () => 'Garage camera',
+    onNotify: (/** @type {any} */ notice) => say(`Message to the owner: ${notice.message}`),
+  });
   await enforcer.start();
 
   const engine = createEngine({ learnMs: 0, tiers: ['T0', 'T1'] });
   engine.on('anomaly', (/** @type {any} */ anomaly) => {
-    const proposal = enforcer.consider(anomaly);
-    if (proposal) say(`hubvik saw:  ${proposal.detector}, ${proposal.actual}`);
+    // Unusual events return null here. They are reported, never blocked.
+    if (enforcer.consider(anomaly)) say(`Clear attack: ${anomaly.detector}, ${anomaly.actual}`);
   });
 
   const visit = (/** @type {number} */ ts, /** @type {string} */ dstIp) =>
@@ -40,11 +43,9 @@ async function main() {
   engine.lock(CAMERA);
   for (let i = 1; i <= 21; i += 1) visit(2_000 + i, `10.2.0.${i}`);
 
-  const [proposal] = enforcer.pending();
-  say(`Proposal:    ${proposal.summary}`);
-  const result = await enforcer.approve(proposal.id, { by: 'you' });
-  say(`Approved by: you (${result.status}, nothing was changed)`);
-  say(`Rule:        ${result.script.trim()}`);
+  await enforcer.settled();
+  const [block] = enforcer.active();
+  say(`Undo it with: enforcer.undo('${block.id}', { by: 'you' })`);
 }
 
 main();

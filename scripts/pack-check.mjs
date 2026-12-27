@@ -7,9 +7,10 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { packageDirs } from './workspaces.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const MAX_UNPACKED = 500 * 1024;
@@ -18,6 +19,8 @@ const MAX_FILE = 60 * 1024;
 const MAX_DATA = 200 * 1024;
 const ALLOWED = new Set(['package.json', 'README.md', 'LICENSE', 'CHANGELOG.md', 'SECURITY.md']);
 const TOKEN = /npm_[A-Za-z0-9]{36}|ghp_|github_pat_/;
+/** Packages that must never start a process. */
+const NO_PROCESS = new Set(['packages/respond-nftables', 'enforce', 'learn', 'owner']);
 const BANNED = ['TODO', 'FIXME', 'console.log'];
 
 /**
@@ -32,10 +35,8 @@ function fail(message) {
  * @returns {string[]}
  */
 function publishableWorkspaces() {
-  const dir = join(ROOT, 'packages');
-  return readdirSync(dir)
-    .map((name) => join(dir, name))
-    .filter((path) => statSync(path).isDirectory())
+  return packageDirs(ROOT)
+    .map((dir) => join(ROOT, dir))
     .filter((path) => {
       const pkg = JSON.parse(readFileSync(join(path, 'package.json'), 'utf8'));
       return pkg.private !== true;
@@ -132,7 +133,7 @@ function checkWorkspace(workspace) {
     if (TOKEN.test(text)) fail(`${rel} ${filePath} matches a token pattern`);
     if (
       /\.(?:c|m)?js$/.test(filePath) &&
-      (rel === 'packages/respond-nftables' || rel === 'packages/enforce') &&
+      NO_PROCESS.has(rel) &&
       /require\((['"])(?:node:)?(?:child_process|worker_threads)\1\)/.test(text)
     ) {
       fail(`${rel} ${filePath} must not require child_process or worker_threads`);

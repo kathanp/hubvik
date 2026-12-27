@@ -124,7 +124,7 @@ jobs:
             fi
           }
           publish_one packages/core
-          for dir in packages/*; do
+          for dir in packages/* enforce learn owner; do
             if [ "$dir" = "packages/core" ]; then
               continue
             fi

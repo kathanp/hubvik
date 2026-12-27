@@ -5,10 +5,11 @@
  * `--pack-only` runs 9b in this tree and skips the clone.
  */
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { packageDirs } from './workspaces.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const packOnly = process.argv.includes('--pack-only');
@@ -27,9 +28,8 @@ function run(cwd, cmd, args) {
  * @returns {string[]}
  */
 function workspaces(root) {
-  return readdirSync(join(root, 'packages'))
-    .map((name) => join(root, 'packages', name))
-    .filter((dir) => statSync(dir).isDirectory())
+  return packageDirs(root)
+    .map((dir) => join(root, dir))
     .filter((dir) => JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')).private !== true);
 }
 

@@ -4,9 +4,10 @@
  * `npm audit --omit=dev` must report zero vulnerabilities.
  */
 import { execFileSync } from 'node:child_process';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { packageDirs } from './workspaces.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const BANNED = [
@@ -28,9 +29,8 @@ function fail(message) {
  * @returns {string[]}
  */
 function workspaces() {
-  return readdirSync(join(ROOT, 'packages'))
-    .map((name) => join(ROOT, 'packages', name))
-    .filter((dir) => statSync(dir).isDirectory())
+  return packageDirs(ROOT)
+    .map((dir) => join(ROOT, dir))
     .filter((dir) => {
       const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
       return pkg.private !== true;

@@ -3,24 +3,12 @@
  * Every percentage or per-device-day figure in the public READMEs and the
  * handoff notes must cite an eval/results file that contains that figure.
  */
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { packageDirs } from './workspaces.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-
-/**
- * @param {string} dir
- * @param {string[]} out
- */
-function walkReadmes(dir, out) {
-  for (const name of readdirSync(dir)) {
-    const abs = join(dir, name);
-    if (!statSync(abs).isDirectory()) continue;
-    const readme = join(abs, 'README.md');
-    if (existsSync(readme)) out.push(readme);
-  }
-}
 
 /**
  * @returns {string[]}
@@ -28,7 +16,10 @@ function walkReadmes(dir, out) {
 function files() {
   /** @type {string[]} */
   const out = [join(ROOT, 'README.md')];
-  walkReadmes(join(ROOT, 'packages'), out);
+  for (const dir of packageDirs(ROOT)) {
+    const readme = join(ROOT, dir, 'README.md');
+    if (existsSync(readme)) out.push(readme);
+  }
   const handoff = join(ROOT, 'docs', 'handoff');
   if (existsSync(handoff)) {
     for (const name of readdirSync(handoff)) {

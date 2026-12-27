@@ -306,7 +306,14 @@ function checkCardNumbers(card, spec) {
 function verifyDocs() {
   const prot = existsSync(PROTECTED) ? loadJson(PROTECTED) : {};
   const cfg = prot.docs ?? {};
-  const globs = cfg.files ?? ['README.md', 'docs/**/*.md', 'packages/*/README.md'];
+  const globs = cfg.files ?? [
+    'README.md',
+    'docs/**/*.md',
+    'packages/*/README.md',
+    'enforce/README.md',
+    'learn/README.md',
+    'owner/README.md',
+  ];
   const files = lines(git('ls-files')).filter((f) => inAny(f, globs) && existsSync(f));
   const core = loadJson(CORE_PKG);
   const vre = new RegExp(`${esc(core.name)}@(\\d+\\.\\d+\\.\\d+)`, 'g');
@@ -681,7 +688,15 @@ if (flag('--release-check')) {
   const v = needVersion();
   verifyRelease(v);
   const blockers = errors.splice(0);
-  for (const pj of lines(git('ls-files', 'packages/*/package.json'))) {
+  for (const pj of lines(
+    git(
+      'ls-files',
+      'packages/*/package.json',
+      'enforce/package.json',
+      'learn/package.json',
+      'owner/package.json',
+    ),
+  )) {
     const p = JSON.parse(readFileSync(pj, 'utf8'));
     if (p.private) continue;
     for (const k of ['repository', 'bugs', 'homepage', 'license'])

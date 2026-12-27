@@ -27,7 +27,7 @@ export default [
     },
   },
   {
-    files: ['packages/*/src/**/*.js', 'packages/*/src/**/*.mjs'],
+    files: ['{packages/*,enforce,learn,owner}/src/**/*.{js,mjs}'],
     rules: {
       ...js.configs.recommended.rules,
       'no-console': 'error',
