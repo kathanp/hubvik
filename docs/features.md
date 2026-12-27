@@ -74,6 +74,10 @@ Every detector id is in the catalog at the end of this file. Each id has one fil
 | Spoofing                  | Source spoof, TTL, LLMNR or NBNS poison, ICMP redirect, DNS answer mismatch                                                                |
 | Posture                   | Risky listeners, cleartext auth, weak TLS, WAN exposed, class violation                                                                    |
 
+## Blocking, in a separate package
+
+`hubvik` only reports. `@hubvik/enforce` can turn 11 hard-rule detectors into temporary nftables blocks. Dry-run is the default, a named person approves each block, and the kernel ends it. It is not on npm yet. Guide: [`ENFORCE.md`](ENFORCE.md).
+
 ## What it does
 
 Runs on IoT gateways, smart-home hubs, building-management servers, and OpenWrt-class Node (≥ 22) appliances. It:

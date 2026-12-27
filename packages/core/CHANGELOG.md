@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+With `responseHints: true`, the `horizontal-scan` hint is now `isolate-device`. It said `block-destination` while its target was the device. The option stays off by default. No detector, threshold, or severity changed.
+
+Blocking is a separate package, `@hubvik/enforce`. This package still only reports.
+
 ## 4.5.0
 
 The household record. No new detector row. Thresholds, severities, and detector defaults are unchanged.

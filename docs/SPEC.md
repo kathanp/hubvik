@@ -101,13 +101,14 @@ These are not new features. They are places where the shipped behavior cannot do
 - [x] `@hubvik/export-prometheus` 0.1.0 — UNVERIFIED
 - [x] `@hubvik/export-ecs` 0.1.0 — UNVERIFIED
 - [x] `@hubvik/export-mqtt` 0.1.1 — UNVERIFIED
-- [x] `@hubvik/respond-nftables (text only)` 0.1.1 — UNVERIFIED
+- [x] `@hubvik/respond-nftables (text only)` 0.1.2 — UNVERIFIED
 - [x] `@hubvik/cli` 0.1.4 — UNVERIFIED
 - [x] `@hubvik/indicators-file` 0.1.0 — host-local indicator file. No bundled feed.
 - [x] `@hubvik/mud` 0.1.0 — MUD JSON to `loadMud` allows. No ACL install.
 - [x] `@hubvik/trail` 0.1.0 — host-local trail file. No bundled hosts.
 - [x] `@hubvik/decisions-file` 0.1.0 — host-local decisions file. No ban.
 - [x] `@hubvik/rules-file` 0.1.0 — host-local JSON rules. No regular expressions.
+- [x] `@hubvik/enforce` 0.1.0 — temporary nftables blocks that a person approves (0.23). Not in a release yet (Q-49)
 - [x] `eval/` harness
   - [x] IoT-23 joiner
   - [x] CICIoT2023 joiner
@@ -671,6 +672,41 @@ These reads and writes are in this tree (D-168). They do not emit on the live en
 ### Gate
 
 Each version's gate is the previous version's gate, then `npm run gate` green on that version's tree. No new detector row is live. D-85 is unchanged.
+
+## 0.23 Blocking, outside the core (2026-12-26)
+
+`hubvik` still only reports. It does not block, drop, or rewrite traffic, and this section changes no detector, threshold, or severity. `@hubvik/enforce` is a separate, optional package. It turns some anomalies into proposals. A block exists only after a named person approves that one proposal (D-170).
+
+### 0.23.1 Behavior
+
+- `createEnforcer({ mode })`. The default `dry-run` returns the script and never calls `run`. `approve` needs a host-supplied `run(script)` and at least one MAC in `protect.macs`. There is no automatic mode. An automatic mode needs the 30-day pilot and a new D-n.
+- The package never starts a process. `pack-check` fails it when a packed code file requires `child_process` or `worker_threads`, the same rule as `respond-nftables`.
+- `isolate-device`: `horizontal-scan`, `packet-flood`, `brute-force-out`, `spam-relay`, `proxy-relay`, `reflection-participation`, `coap-amplification`.
+- `block-destination`: `threat-intel-match`, `tor-or-proxy`, `egress-flood`, `tftp-activity`. It applies to one device and one address.
+- Each of those is a live hard-rule detector, and a test fails when one is not. No `ot-*` detector is in the list. A shadow anomaly is ignored.
+- A device is matched by MAC. A device id that is not a MAC needs `macOf`. Without a MAC, or without an address for `block-destination`, there is no proposal.
+- Loopback, link-local, multicast, reserved, and `protect` targets are never proposed.
+- All rules live in the table `inet hubvik_enforce`. No host rule is edited. Each element has a kernel timeout, so a block ends when the process is gone.
+- `undo` ends one block. `stop` removes the table, does not wait for a hung `run`, and refuses approvals until `start`.
+- When `run` fails, the block is listed as `unconfirmed` until it is undone or its time ends.
+- `restore` checks every row again, including against `protect`. One bad row rejects the document. The document is not signed, so the host keeps it private.
+
+### 0.23.2 Defaults shipped in `@hubvik/enforce` 0.1.0 (D-171)
+
+| Option       | Default  | Meaning                                                  |
+| ------------ | -------- | -------------------------------------------------------- |
+| `ttlMs`      | 600000   | A block lasts 10 minutes                                 |
+| `maxTtlMs`   | 86400000 | The longest block, and the highest value for this option |
+| `pendingMs`  | 3600000  | A proposal lapses after 1 hour                           |
+| `rejectMs`   | 86400000 | A rejected target stays quiet for 24 hours               |
+| `maxPending` | 256      | Waiting proposals, and remembered rejections             |
+| `maxActive`  | 32       | Blocks at one time                                       |
+| `maxPerHour` | 10       | Approvals in one hour                                    |
+| `auditCap`   | 1000     | Audit entries kept in memory                             |
+
+### 0.23.3 Evidence
+
+`packages/enforce/test/enforce.test.js` covers the behavior above. `scripts/enforce-linux-check.mjs` applies the scripts to a Linux kernel in Docker and checks the result with ping. It is manual and is not in the gate. No real gateway and no real traffic has been used.
 
 # PART A — ENGINE
 
@@ -2675,12 +2711,12 @@ No work package. The signed device-model pack is part of J9 (D-156). A new detec
 | Payload signatures / DPI                                            | Suricata and Snort already do this with thousands of maintained rules. Use their output as T3 input instead of competing.                                                                                                                                                                                            |
 | Deep-learning anomaly models in core                                | Need training data per device type, are hard to explain to an operator, and would break the zero-dependency and small-memory goals. If wanted later: a separate `@hubvik/ml` package that consumes the same events and emits `anomaly` with `confidence`. Must beat the statistical detectors on C6 metrics to ship. |
 | Packet capture                                                      | Needs native bindings and root. The gateway already has better tools (conntrack, eBPF, Zeek).                                                                                                                                                                                                                        |
-| Automatic blocking                                                  | A false positive on a lock, alarm or medical device can cause real harm. Hosts may block; the library never does.                                                                                                                                                                                                    |
+| Automatic blocking                                                  | A false positive on a lock, alarm or medical device can cause real harm. The core never does. `@hubvik/enforce` blocks only what a person approves (0.23).                                                                                                                                                           |
 | TLS interception                                                    | Breaks device certificate pinning, creates a huge liability, and is unnecessary for metadata detection.                                                                                                                                                                                                              |
 | Bundled threat feeds                                                | License terms and API key rules change. A stale feed baked into an npm package is worse than none.                                                                                                                                                                                                                   |
 | Automatic class assignment                                          | A pre-infected device would choose its own class. F9 only suggests; the host or operator confirms.                                                                                                                                                                                                                   |
 | Regular expressions in F10 rules                                    | ReDoS risk on a single-threaded gateway process. Prefix, suffix and contains cover the cases seen so far.                                                                                                                                                                                                            |
-| Executing response hints                                            | F16 renders text. Applying it is the host's choice and the host's liability.                                                                                                                                                                                                                                         |
+| Executing response hints                                            | F16 renders text. The core and `respond-nftables` never run it. See 0.23 for approved blocks.                                                                                                                                                                                                                        |
 | Promoting B21 rows without evidence                                 | A shadow row goes live only through the 0.5 shadow rule. A synthetic replay alone is not evidence.                                                                                                                                                                                                                   |
 | Automatic threshold changes from labels or sweeps (3.3)             | G1 fitting and G7 sweeps write proposals. A person approves each number as a D-n. A gateway that retunes itself can be trained by an attacker.                                                                                                                                                                       |
 | Automatic peer groups (3.3)                                         | G10 only suggests. A device that joins a group by itself can blend into it.                                                                                                                                                                                                                                          |

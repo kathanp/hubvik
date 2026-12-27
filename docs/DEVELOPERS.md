@@ -164,6 +164,8 @@ Parsers live in their own packages so core stays dependency-free. None of them c
 
 Added in the 0.9 work, each at 0.1.0 and **UNVERIFIED** (written from documentation, not run on real logs): `adapter-unbound`, `adapter-ipfix`, `adapter-openwrt`, `adapter-nftables`, `adapter-ssdp`, `export-prometheus`, `export-ecs`, `export-mqtt`, `respond-nftables` (renders rule text only, never executes), and `@hubvik/cli`.
 
+`packages/enforce` proposes temporary nftables blocks from anomalies. A person approves each one, and the host supplies the function that runs `nft`. Dry-run is the default. See [`ENFORCE.md`](ENFORCE.md).
+
 ```js
 const { createParser } = require('@hubvik/adapter-conntrack');
 const parser = createParser({ device: (ip) => ip });
