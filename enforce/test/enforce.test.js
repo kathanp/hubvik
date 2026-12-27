@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert');
-const { createEngine, detectors } = require('../../core/src/index.js');
+const { createEngine, detectors } = require('../../packages/core/src/index.js');
 const { createEnforcer, EnforceError, PLAYBOOK } = require('../src/index.js');
 
 const CAM = 'aa:bb:cc:dd:ee:01';
@@ -19,6 +19,7 @@ function setup(opts = {}) {
   const box = { now: 1_000_000, scripts: /** @type {string[]} */ ([]), fail: false };
   const enforcer = createEnforcer({
     mode: 'approve',
+    dryRun: false,
     clock: () => box.now,
     run: async (/** @type {string} */ script) => {
       if (box.fail) throw new Error('nft exited 1');
@@ -48,19 +49,20 @@ function coded(code) {
   return (/** @type {any} */ err) => err instanceof EnforceError && err.code === code;
 }
 
-test('every playbook id is a live hard-rule detector and none is building control', () => {
+test('every playbook id is live, and only a hard rule can block', () => {
   const byId = new Map(Object.entries(detectors));
-  for (const [id, action] of Object.entries(PLAYBOOK)) {
+  for (const [id, { action, firstStep }] of Object.entries(PLAYBOOK)) {
     const det = byId.get(id);
     assert.ok(det, `${id} is not in core`);
-    assert.strictEqual(det.hardRule, true, `${id} is not a hard rule`);
+    assert.strictEqual(det.hardRule === true, action !== 'slow-device', `${id} hard rule`);
     assert.notStrictEqual(det.meta.mode, 'shadow', `${id} is a shadow detector`);
     assert.ok(!id.startsWith('ot-'));
-    assert.ok(action === 'isolate-device' || action === 'block-destination');
+    assert.ok(['isolate-device', 'block-destination', 'slow-device'].includes(action));
+    assert.ok([0, 1, 2].includes(firstStep));
   }
 });
 
-test('a scan seen by the real engine becomes one proposal and blocks nothing', async () => {
+test('a scan seen by the real engine becomes a proposal and blocks nothing', async () => {
   const { box, enforcer } = setup();
   await enforcer.start();
   const engine = createEngine({ learnMs: 0, tiers: ['T0', 'T1'] });
@@ -86,35 +88,46 @@ test('a scan seen by the real engine becomes one proposal and blocks nothing', a
   engine.lock(CAM);
   for (let i = 1; i <= 21; i += 1) flow(2_000 + i, `10.2.0.${i}`);
   const rows = enforcer.pending();
-  assert.strictEqual(rows.length, 1);
-  assert.strictEqual(rows[0].action, 'isolate-device');
-  assert.match(rows[0].summary, /Cut aa:bb:cc:dd:ee:01 off/);
+  assert.deepStrictEqual(
+    rows.map((/** @type {any} */ row) => row.action),
+    ['slow-device', 'isolate-device'],
+  );
+  assert.match(rows[1].summary, /Cut aa:bb:cc:dd:ee:01 off/);
   assert.strictEqual(box.scripts.length, 1, 'only start() ran a script');
 });
 
 test('dry-run is the default, returns the script, and never calls run', async () => {
   let calls = 0;
-  const enforcer = createEnforcer({ run: () => (calls += 1), clock: () => 5 });
+  const enforcer = createEnforcer({ mode: 'approve', run: () => (calls += 1), clock: () => 5 });
   const { script } = await enforcer.start();
   assert.match(script, /table inet hubvik_enforce/);
   const row = enforcer.consider(scan());
   const done = await enforcer.approve(row.id, { by });
-  assert.strictEqual(done.status, 'dry-run');
+  assert.strictEqual(done.dryRun, true);
   assert.match(done.script, /isolated \{ aa:bb:cc:dd:ee:01 timeout 600s \}/);
-  assert.deepStrictEqual(enforcer.active(), []);
+  assert.strictEqual(enforcer.active().length, 1);
   await enforcer.stop({ by });
   assert.strictEqual(calls, 0);
 });
 
-test('approve mode refuses to start without run or without a protected gateway', () => {
-  assert.throws(() => createEnforcer({ mode: 'approve' }), coded('OPTIONS_ARE_INVALID'));
+test('real blocking needs run and a protected gateway, and auto needs onNotify', () => {
+  const real = { mode: 'approve', dryRun: false };
+  assert.throws(() => createEnforcer(real), coded('OPTIONS_ARE_INVALID'));
+  assert.throws(() => createEnforcer(), /onNotify/);
   assert.throws(
-    () => createEnforcer({ mode: 'approve', run() {} }),
+    () => createEnforcer({ ...real, run() {} }),
     (/** @type {any} */ err) => /protect\.macs/.test(err.message),
   );
   for (const opts of [
     null,
-    { mode: 'auto' },
+    { mode: 'dry-run' },
+    { dryRun: 'no' },
+    { autoSteps: [1000, 2000] },
+    { autoSteps: [2000, 1000, 3000] },
+    { autoSteps: [1000, 2000, 25 * 60 * MINUTE] },
+    { autoDetectors: ['new-destination'] },
+    { autoDetectors: ['ot-dangerous-op'] },
+    { onNotify: 'mail' },
     { ttlMs: 0 },
     { ttlMs: 1.5 },
     { maxTtlMs: 25 * 60 * MINUTE },
@@ -127,7 +140,8 @@ test('approve mode refuses to start without run or without a protected gateway',
     { protect: { addresses: ['192.168.1.0/33'] } },
     { protect: { addresses: ['192.168.1.0/24/1'] } },
   ]) {
-    assert.throws(() => createEnforcer(opts), coded('OPTIONS_ARE_INVALID'), JSON.stringify(opts));
+    const full = opts && { mode: 'approve', ...opts };
+    assert.throws(() => createEnforcer(full), coded('OPTIONS_ARE_INVALID'), JSON.stringify(opts));
   }
 });
 
@@ -257,7 +271,7 @@ test('every cap holds', async () => {
   box.now += 60 * MINUTE;
   assert.ok((await enforcer.approve(next(5).id, { by })).id);
   for (let i = 10; i < 20; i += 1) enforcer.reject(next(i).id, { by });
-  assert.strictEqual(enforcer._rejected.size, 2);
+  assert.strictEqual(enforcer._quiet.size, 2);
 });
 
 test('a failed run stays listed as unconfirmed and can be undone', async () => {
@@ -378,16 +392,36 @@ test('a tampered checkpoint is refused whole', async () => {
     [{ ...row, action: 'isolate-device' }],
     [{ ...row, detector: '__proto__' }],
     [{ ...row, approvedBy: '' }],
+    [{ ...row, automatic: true }],
+    [{ ...row, automatic: 1 }],
+    [{ ...row, reasons: [] }],
+    [{ ...row, reasons: [row.detector, row.detector] }],
+    [{ ...row, reasons: [row.detector, 'horizontal-scan'] }],
     [{ ...row, approvedTs: row.approvedTs + 1 }],
     [{ ...row, expiresTs: null }],
     [{ ...row, expiresTs: row.approvedTs + 25 * 60 * MINUTE }],
     Array.from({ length: 33 }, (_, i) => ({ ...row, id: `x-${i}` })),
   ]) {
     const { enforcer } = setup();
-    assert.throws(() => enforcer.restore({ v: 1, active }), coded('CHECKPOINT_IS_INVALID'));
+    assert.throws(() => enforcer.restore({ ...good, active }), coded('CHECKPOINT_IS_INVALID'));
     assert.deepStrictEqual(enforcer.active(), []);
   }
-  for (const data of [null, {}, { v: 2, active: [] }]) {
+  for (const data of [
+    null,
+    {},
+    { ...good, v: 2 },
+    { ...good, dryRun: undefined },
+    { ...good, paused: 1 },
+    { ...good, quiet: [['k', Infinity]] },
+    { ...good, quiet: [['k', 1e15]] },
+    { ...good, quiet: [[5, 1]] },
+    { ...good, strikes: [['k', 3, 1]] },
+    { ...good, strikes: [['k', 1]] },
+    { ...good, strikes: 'x' },
+    { ...good, askFirst: ['nope'] },
+    { ...good, offWifi: ['a; reboot'] },
+    { ...good, offWifi: undefined },
+  ]) {
     assert.throws(() => setup().enforcer.restore(data), coded('CHECKPOINT_IS_INVALID'));
   }
 });

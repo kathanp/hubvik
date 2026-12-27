@@ -1,7 +1,7 @@
 {
   "name": "@hubvik/enforce",
   "version": "0.1.0",
-  "description": "Turn hubvik anomalies into temporary nftables blocks that a person approves. Dry-run by default.",
+  "description": "Stop a clear attack found by hubvik with a temporary nftables block, then tell the owner. Dry-run by default.",
   "license": "Apache-2.0",
   "author": "Kathan Patel",
   "engines": {
@@ -33,7 +33,7 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/kathanp/hubvik.git",
-    "directory": "packages/enforce"
+    "directory": "enforce"
   },
   "bugs": {
     "url": "https://github.com/kathanp/hubvik/issues"
