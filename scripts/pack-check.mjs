@@ -131,7 +131,8 @@ function checkWorkspace(workspace) {
     }
     if (TOKEN.test(text)) fail(`${rel} ${filePath} matches a token pattern`);
     if (
-      rel === 'packages/respond-nftables' &&
+      /\.(?:c|m)?js$/.test(filePath) &&
+      (rel === 'packages/respond-nftables' || rel === 'packages/enforce') &&
       /require\((['"])(?:node:)?(?:child_process|worker_threads)\1\)/.test(text)
     ) {
       fail(`${rel} ${filePath} must not require child_process or worker_threads`);

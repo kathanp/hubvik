@@ -5,7 +5,7 @@ const assert = require('node:assert');
 const { execFileSync } = require('node:child_process');
 const { readdirSync } = require('node:fs');
 
-test('examples 01 through 08 run', () => {
+test('examples 01 through 09 run', () => {
   const files = readdirSync('examples')
     .filter((name) => /^\d\d-/.test(name) && name.endsWith('.js'))
     .sort();
@@ -18,6 +18,7 @@ test('examples 01 through 08 run', () => {
     '06-redact.js',
     '07-rules.js',
     '08-summary.js',
+    '09-enforce.js',
   ]);
   for (const name of files) {
     execFileSync(process.execPath, [`examples/${name}`], { encoding: 'utf8' });

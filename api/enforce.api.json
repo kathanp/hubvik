@@ -1,0 +1,14 @@
+{
+  "name": "@hubvik/enforce",
+  "exports": [
+    "EnforceError",
+    "PLAYBOOK",
+    "createEnforcer"
+  ],
+  "methods": {
+    "EnforceError": [],
+    "PLAYBOOK": [],
+    "createEnforcer": []
+  },
+  "dts": "export type EnforceAction = 'isolate-device' | 'block-destination';\n\nexport interface EnforcerOptions {\n  \n  mode?: 'dry-run' | 'approve';\n  \n  run?: (script: string) => Promise<unknown> | unknown;\n  \n  protect?: {\n    \n    devices?: string[];\n    \n    macs?: string[];\n    \n    addresses?: string[];\n  };\n  \n  macOf?: (device: string) => string | null | undefined;\n  \n  onAudit?: (entry: AuditEntry) => void;\n  clock?: () => number;\n  \n  ttlMs?: number;\n  \n  maxTtlMs?: number;\n  \n  pendingMs?: number;\n  \n  rejectMs?: number;\n  \n  maxPending?: number;\n  \n  maxActive?: number;\n  \n  maxPerHour?: number;\n  \n  auditCap?: number;\n}\n\nexport interface Proposal {\n  id: string;\n  status: 'pending' | 'dry-run' | 'unconfirmed' | 'active';\n  action: EnforceAction;\n  device: string;\n  mac: string;\n  address: string | null;\n  family: 'ipv4' | 'ipv6' | null;\n  detector: string;\n  severity: string;\n  actual: string;\n  expected: string;\n  anomalyId: string;\n  \n  summary: string;\n  count: number;\n  createdTs: number;\n  \n  expiresTs: number;\n  approvedBy: string | null;\n  approvedTs: number | null;\n}\n\nexport interface AuditEntry {\n  ts: number;\n  event:\n    | 'proposed'\n    | 'skipped'\n    | 'proposal-expired'\n    | 'rejected'\n    | 'dry-run'\n    | 'applied'\n    | 'apply-failed'\n    | 'undone'\n    | 'block-expired'\n    | 'started'\n    | 'stopped';\n  id: string | null;\n  action: EnforceAction | null;\n  device: string | null;\n  address: string | null;\n  detector: string | null;\n  by: string | null;\n  reason: 'protected' | 'no-mac' | 'no-address' | 'pending-full' | null;\n}\n\nexport interface EnforcerCheckpoint {\n  v: 1;\n  active: Proposal[];\n}\n\nexport interface Enforcer {\n  consider(anomaly: object): Proposal | null;\n  start(): Promise<{ script: string }>;\n  approve(id: string, opts: { by: string; ttlMs?: number }): Promise<Proposal & { script: string }>;\n  reject(id: string, opts: { by: string }): void;\n  undo(id: string, opts: { by: string }): Promise<void>;\n  stop(opts: { by: string }): Promise<void>;\n  pending(): Proposal[];\n  active(): Proposal[];\n  audit(): AuditEntry[];\n  checkpoint(): EnforcerCheckpoint;\n  restore(data: EnforcerCheckpoint): void;\n}\n\nexport class EnforceError extends Error {\n  code: string;\n}\n\nexport const PLAYBOOK: Readonly<Record<string, EnforceAction>>;\nexport function createEnforcer(opts?: EnforcerOptions): Enforcer;\n\ndeclare const api: {\n  createEnforcer: typeof createEnforcer;\n  EnforceError: typeof EnforceError;\n  PLAYBOOK: typeof PLAYBOOK;\n};\nexport default api;\n"
+}
