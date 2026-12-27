@@ -1,10 +1,12 @@
 # Changelog
 
-## Unreleased
+## 4.6.0
 
-With `responseHints: true`, the `horizontal-scan` hint is now `isolate-device`. It said `block-destination` while its target was the device. The option stays off by default. No detector, threshold, or severity changed.
+One corrected hint. No new detector row. Thresholds, severities, and detector defaults are unchanged.
 
-Blocking is a separate package, `@hubvik/enforce`. This package still only reports.
+With `responseHints: true`, the `horizontal-scan` hint is now `isolate-device`. It said `block-destination` while its target was the device. The option stays off by default.
+
+This package still only reports. Blocking, learning from the owner, and the owner screen are separate packages in the same repository: `@hubvik/enforce`, `@hubvik/learn`, and `@hubvik/owner`. Installing `hubvik` does not install them.
 
 ## 4.5.0
 
