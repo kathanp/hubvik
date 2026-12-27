@@ -164,7 +164,7 @@ Parsers live in their own packages so core stays dependency-free. None of them c
 
 Added in the 0.9 work, each at 0.1.0 and **UNVERIFIED** (written from documentation, not run on real logs): `adapter-unbound`, `adapter-ipfix`, `adapter-openwrt`, `adapter-nftables`, `adapter-ssdp`, `export-prometheus`, `export-ecs`, `export-mqtt`, `respond-nftables` (renders rule text only, never executes), and `@hubvik/cli`.
 
-`packages/enforce` proposes temporary nftables blocks from anomalies. A person approves each one, and the host supplies the function that runs `nft`. Dry-run is the default. See [`ENFORCE.md`](ENFORCE.md).
+`enforce` turns clear attacks into temporary nftables blocks and calls `onNotify` after. The host supplies the function that runs `nft`. `dryRun` is on by default. `mode: 'approve'` waits for a person. `read` turns on the firewall check. `createFence` holds allowed places and new devices. `createGroups` keeps groups apart. `checkGateway` tests a gateway. `owner` is the screen and the alerts, and says what to do first. `learn` scores detectors, learns habits, adds up small signs, and reports when practice went well. `examples/10-owner.js` joins all of them. See [`ENFORCE.md`](ENFORCE.md).
 
 ```js
 const { createParser } = require('@hubvik/adapter-conntrack');

@@ -36,7 +36,7 @@ const baseline = engine.exportBaseline();
 otherEngine.importBaseline(baseline);
 ```
 
-hubvik never blocks anything by itself. It only reports. To block what a person approves, for a limited time, see [`docs/ENFORCE.md`](docs/ENFORCE.md). That is a separate package, `@hubvik/enforce`, and it is not on npm yet.
+hubvik never blocks anything by itself. It only reports. To stop a clear attack at the firewall right away and then tell the owner, see [`docs/ENFORCE.md`](docs/ENFORCE.md). That is a separate package, `@hubvik/enforce`, and it is not on npm yet.
 
 ```
 npm test

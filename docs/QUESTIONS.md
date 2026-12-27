@@ -142,4 +142,4 @@ Appended. The open items above are unchanged.
 
 31. **Q-38. docs.versioned is not in protected.json.** Resolved 2026-10-31. Add `docs.versioned` with README.md, docs/DEVELOPERS.md, docs/OPERATIONS.md, and docs/ARCHITECTURE.md (D-151). The open item above is unchanged. The directory `.autopilot/` stays gitignored, so a clone does not carry the file.
 
-32. **Q-49. Which version carries `@hubvik/enforce`.** Open. The release plan ends at 4.5.0 and says not to invent 4.6.0. The package, `respond-nftables` 0.1.2, and the F16 hint fix are on the branch `feat/enforce` with no tag. A person picks the version. The first npm publish of a new package is also manual.
+32. **Q-49. Which version carries `@hubvik/enforce`.** Open. The release plan ends at 4.5.0 and says not to invent 4.6.0. The packages `enforce`, `owner`, and `learn`, `respond-nftables` 0.1.2, and the F16 hint fix are on the branch `feat/enforce` with no tag. A person picks the version. The first npm publish of a new package is also manual.

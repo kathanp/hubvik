@@ -108,7 +108,9 @@ These are not new features. They are places where the shipped behavior cannot do
 - [x] `@hubvik/trail` 0.1.0 — host-local trail file. No bundled hosts.
 - [x] `@hubvik/decisions-file` 0.1.0 — host-local decisions file. No ban.
 - [x] `@hubvik/rules-file` 0.1.0 — host-local JSON rules. No regular expressions.
-- [x] `@hubvik/enforce` 0.1.0 — temporary nftables blocks that a person approves (0.23). Not in a release yet (Q-49)
+- [x] `@hubvik/owner` 0.1.0 — owner screen and alerts (0.23.4). Not in a release yet (Q-49)
+- [x] `@hubvik/learn` 0.1.0 — trust scores and usual places (0.23.5). Not in a release yet (Q-49)
+- [x] `@hubvik/enforce` 0.1.0 — automatic, temporary nftables blocks (0.23). Not in a release yet (Q-49)
 - [x] `eval/` harness
   - [x] IoT-23 joiner
   - [x] CICIoT2023 joiner
@@ -675,38 +677,114 @@ Each version's gate is the previous version's gate, then `npm run gate` green on
 
 ## 0.23 Blocking, outside the core (2026-12-26)
 
-`hubvik` still only reports. It does not block, drop, or rewrite traffic, and this section changes no detector, threshold, or severity. `@hubvik/enforce` is a separate, optional package. It turns some anomalies into proposals. A block exists only after a named person approves that one proposal (D-170).
+`hubvik` still only reports. It does not block, drop, or rewrite traffic, and this section changes no detector, threshold, or severity. `@hubvik/enforce` is a separate, optional package. It blocks a clear attack at once, for a limited time, and tells the owner after (D-173).
 
 ### 0.23.1 Behavior
 
-- `createEnforcer({ mode })`. The default `dry-run` returns the script and never calls `run`. `approve` needs a host-supplied `run(script)` and at least one MAC in `protect.macs`. There is no automatic mode. An automatic mode needs the 30-day pilot and a new D-n.
+- `createEnforcer({ mode, dryRun })`. `mode` is `auto` (default) or `approve`. `auto` blocks with no person and needs `onNotify`. `approve` waits for a named person.
+- `dryRun` is `true` by default. The decisions and messages are the same, and `run` is never called. `dryRun: false` needs a host-supplied `run(script)` and at least one MAC in `protect.macs`.
+- An anomaly from a detector outside the two lists below never blocks. It stays a report.
+- Block lengths are `autoSteps`. The first block starts at the detector's `firstStep`. Each return within `strikeMs` after a block ended moves one step up.
+- `firstStep` follows how soon the detector can report the same target again. 0, the next window: `brute-force-out`, `horizontal-scan`, `packet-flood`, `egress-flood`. 1, once per hour: `proxy-relay`, `spam-relay`. 2, once per address: `coap-amplification`, `reflection-participation`, `tftp-activity`, `tor-or-proxy`, `threat-intel-match`.
+- `threat-intel-match` waits for a person unless the host lists it in `autoDetectors`.
+- A protected target is not blocked. The owner gets an urgent message.
+- `undo` and `reject` keep that target quiet for the same detectors for `rejectMs`, and clear its step.
+- An automatic block that would make more than `maxAutoDevices` different devices within `autoWindowMs` is not applied. Automatic blocking pauses until `resume({ by })`. Time alone does not resume it. A person can still approve.
+- `onNotify` gets `blocked`, `not-blocked`, `ended`, or `paused`. The same `not-blocked` message is sent once per `notifyMs`. An error in `onNotify` is audited and does not undo a block.
+- The host calls `tick()` from a timer. It reports ended blocks and retries failed and held automatic blocks.
 - The package never starts a process. `pack-check` fails it when a packed code file requires `child_process` or `worker_threads`, the same rule as `respond-nftables`.
-- `isolate-device`: `horizontal-scan`, `packet-flood`, `brute-force-out`, `spam-relay`, `proxy-relay`, `reflection-participation`, `coap-amplification`.
-- `block-destination`: `threat-intel-match`, `tor-or-proxy`, `egress-flood`, `tftp-activity`. It applies to one device and one address.
+- `isolate-device`: `brute-force-out`, `horizontal-scan`, `packet-flood`, `proxy-relay`, `spam-relay`.
+- `block-destination`: `coap-amplification`, `egress-flood`, `reflection-participation`, `tftp-activity`, `threat-intel-match`, `tor-or-proxy`. It applies to one device and one address.
 - Each of those is a live hard-rule detector, and a test fails when one is not. No `ot-*` detector is in the list. A shadow anomaly is ignored.
 - A device is matched by MAC. A device id that is not a MAC needs `macOf`. Without a MAC, or without an address for `block-destination`, there is no proposal.
 - Loopback, link-local, multicast, reserved, and `protect` targets are never proposed.
 - All rules live in the table `inet hubvik_enforce`. No host rule is edited. Each element has a kernel timeout, so a block ends when the process is gone.
-- `undo` ends one block. `stop` removes the table, does not wait for a hung `run`, and refuses approvals until `start`.
-- When `run` fails, the block is listed as `unconfirmed` until it is undone or its time ends.
-- `restore` checks every row again, including against `protect`. One bad row rejects the document. The document is not signed, so the host keeps it private.
+- `undo` ends one block. `stop` removes the table, does not wait for a hung `run`, and adds no block until `start`. In `auto` mode it also drops waiting proposals.
+- When `run` fails or takes longer than `runTimeoutMs`, the block is listed as `unconfirmed`. An automatic one is retried.
+- `restore` checks every row again, including against `protect`. One bad row rejects the document. A checkpoint from `dryRun: true` is ignored when `dryRun` is false. The document is not signed, so the host keeps it private.
 
-### 0.23.2 Defaults shipped in `@hubvik/enforce` 0.1.0 (D-171)
+### 0.23.2 Defaults shipped in `@hubvik/enforce` 0.1.0 (D-171, D-174)
 
-| Option       | Default  | Meaning                                                  |
-| ------------ | -------- | -------------------------------------------------------- |
-| `ttlMs`      | 600000   | A block lasts 10 minutes                                 |
-| `maxTtlMs`   | 86400000 | The longest block, and the highest value for this option |
-| `pendingMs`  | 3600000  | A proposal lapses after 1 hour                           |
-| `rejectMs`   | 86400000 | A rejected target stays quiet for 24 hours               |
-| `maxPending` | 256      | Waiting proposals, and remembered rejections             |
-| `maxActive`  | 32       | Blocks at one time                                       |
-| `maxPerHour` | 10       | Approvals in one hour                                    |
-| `auditCap`   | 1000     | Audit entries kept in memory                             |
+| Option           | Default                   | Meaning                                                                        |
+| ---------------- | ------------------------- | ------------------------------------------------------------------------------ |
+| `autoSteps`      | 600000, 3600000, 86400000 | Automatic block lengths                                                        |
+| `strikeMs`       | 86400000                  | A return within 24 hours after a block counts as a repeat                      |
+| `maxAutoDevices` | 3                         | Different devices blocked automatically within `autoWindowMs` before the pause |
+| `autoWindowMs`   | 600000                    | The window for `maxAutoDevices`                                                |
+| `notifyMs`       | 3600000                   | The same `not-blocked` message is sent once per hour                           |
+| `runTimeoutMs`   | 10000                     | A slower `run` counts as failed                                                |
+| `ttlMs`          | 600000                    | A block a person approves lasts 10 minutes                                     |
+| `maxTtlMs`       | 86400000                  | The longest block, and the highest value for this option                       |
+| `pendingMs`      | 3600000                   | A proposal lapses after 1 hour                                                 |
+| `rejectMs`       | 86400000                  | An undone or rejected target stays quiet for 24 hours                          |
+| `maxPending`     | 256                       | Waiting proposals, remembered undos, steps, and sent messages                  |
+| `maxActive`      | 32                        | Blocks at one time                                                             |
+| `maxPerHour`     | 10                        | Approvals in one hour, and separately automatic blocks                         |
+| `auditCap`       | 1000                      | Audit entries kept in memory                                                   |
 
 ### 0.23.3 Evidence
 
-`packages/enforce/test/enforce.test.js` covers the behavior above. `scripts/enforce-linux-check.mjs` applies the scripts to a Linux kernel in Docker and checks the result with ping. It is manual and is not in the gate. No real gateway and no real traffic has been used.
+`enforce/test/enforce.test.js` and `auto.test.js` cover the behavior above. One test runs seven real detectors and checks that `firstStep` matches when each reports again. `scripts/enforce-linux-check.mjs` applies the scripts to a Linux kernel in Docker and checks the result with ping. It is manual and is not in the gate. No real gateway and no real traffic has been used.
+
+In `eval/results/scorecard.json`, none of the 11 detectors has a false positive over 72.7037175925926 benign device-days of the IoT-23 malware split. The 95% upper bound for each is 0.0502 per device-day. Four of them fired on attack traffic: `brute-force-out`, `packet-flood`, `spam-relay`, and `tftp-activity`. `threat-intel-match` is marked `no-data`. This does not meet the 30-day pilot that D-170 asked for. The person chose automatic blocking without it (D-173).
+
+### 0.23.4 Slowing, the fence, and the owner screen (D-175, D-176)
+
+- `slow-device`: `fan-out`, `volume-spike`. Neither is a hard rule, so neither can block. The device may send `slowPerSecond` 20 packets a second for `slowMs` 600000. At most `maxSlow` 16 devices, counted apart from blocks. No step, no pause.
+- `sameNetwork: true` writes each block to the table `bridge hubvik_enforce` too.
+- `wifi(args)` gets `hostapd_cli` arguments: `deny_acl ADD_MAC`, `deauthenticate`, `deny_acl DEL_MAC`. That list has no kernel timer. The enforcer remembers what it added and removes it on `tick`, `undo`, `stop`, or the next `start`. Not tested on real Wi-Fi.
+- `askFirst(detector)` removes automatic blocking for one detector. Only `allowAuto` by a person returns it.
+- `createFence` keeps its rules in `inet hubvik_fence`. A place is an address, a range, a name, or `*.name`. Names open the addresses in DNS answers for `addressMs` 86400000. An answer with a private or special address opens nothing. Every rule has a `leaseMs` 3600000 timeout that `tick` renews, and allowed places outlast the limit by 120 seconds, so a crash frees the device.
+- `newDevices` is `off` by default. `report` asks. `hold` cuts an unknown device off until `welcome`.
+- Fence caps: `maxFenced` 64, `maxPlaces` 128, `maxAddresses` 256, `maxWaiting` 64, `maxKnown` 4096, `auditCap` 1000. `notifyMs` is 86400000 and `runTimeoutMs` is 10000.
+- `@hubvik/owner` listens on 127.0.0.1 by default and encrypts only with `listen({ tls })`. It needs a password of at least 12 characters, checks `Host` and `Origin`, uses a token in each form, runs no script, and locks an address for 15 minutes after 5 wrong passwords. Alerts are tried 4 times.
+
+### 0.23.5 Learning (D-177)
+
+- `@hubvik/learn` never blocks. Trust is `(right + 1) / (right + wrong + 2)`. One device gives one vote per detector per day, and the last answer counts. An unanswered block changes nothing.
+- A detector asks first when `wrong` is at least `minWrong` 2 and at least `maxWrongShare` 0.2 of its answers.
+- A place is suggested after `minDays` 3 different days, once the device was watched for `learnDays` 7 days. A hard rule other than `bogon-destination` drops places first seen in the last `distrustMs` 86400000, and stops learning for the same time.
+- Caps: `maxDevices` 512, `maxPlaces` 256. A full place list stops learning.
+- No neural network. The malware split has 17 attack instances.
+
+### 0.23.6 Checking, groups, repair, and disguise (D-179, D-180)
+
+- `read(args, input)` is supplied by the host and returns what `nft` prints. With it, `tick` reads the firewall back each `verifyMs` 60000 for the enforcer, the fence, and the groups. A difference is put right and reported as `repaired`. A failed read is reported as `check-failed`.
+- Each block set has a kernel counter. `stopped` is the sum over its tables. It is null without `read` and for `slow-device`.
+- `checkGateway({ read, sameNetwork })` tests every script with `nft -c`, and looks for flow offload. It changes nothing.
+- `createGroups` keeps its rules in `inet hubvik_groups`, and with `sameNetwork` in `bridge hubvik_groups`. `notTo` stops calls. Answers pass. A routed answer is known by connection tracking. On a bridge a TCP call is known by its first packet, and other traffic passes for 120 seconds after the other side sent something. Caps: `maxGroups` 16, `maxDevices` 256, `maxPairs` 4096, 1024 learned addresses. The other options are those of the fence. Groups are not in a checkpoint.
+- `repair(id, { by, places })` applies to an `isolate-device` block. The device may reach at most 16 places and 64 addresses, on ports 80 and 443. A place is a name or a public address. It ends with the block.
+- With `blocked`, the fence compares each device that is not known with the blocked ones. It is a match when the DHCP fingerprint or at least 2 names are the same and no other device has them, and the blocked device is silent. Only a device that appeared after the block started is compared, for 3600000 ms after it is first seen. Devices first seen within 600000 ms of the start of the fence are skipped. A match is held and the owner is asked. It never extends a block.
+
+### 0.23.7 Habits, twins, and readiness (D-181)
+
+- These only send a message through `onUnusual`. None of them can block.
+- `amount`: today is at least `amountFactor` 5 times the highest of the last 14 days and at least `minBytes` 10000000, after `learnDays`. A stored day counts as at most twice the old highest.
+- `hour`: active at an hour that was never seen, after 14 days, for a device active at 12 hours or fewer.
+- `twin`: of at least 3 ready devices with the same `kindOf`, exactly one has names of its own, or one sends more than `amountFactor` times the next. Checked once a day.
+- `readiness` is `ready` after `readyDays` 7 days with traffic in practice, with an answer for each practice block and no mistake that could happen again. Events from before practice started do not count.
+- `confirm` and `deny` work for the last 1000 blocks, also after they ended.
+
+### 0.23.8 Owner screen additions (D-182)
+
+- Roles: `owner` may do everything. `helper` may undo, confirm, deny, reject, refuse, and send a test alert. `viewer` may only look. At most 16 people, each with a different password. The server checks the role for each action.
+- `createCertificate` makes a self-signed ECDSA certificate for at most 397 days.
+- `quiet: { from, to }` holds alerts that are not urgent, at most 100, until the hours end.
+- `record` keeps at most 200 entries for each of 512 devices, and 35 days of counts. `tick` sends the summary of the last 7 days once a week.
+
+### 0.23.9 Joining facts (D-183)
+
+Fixed rules and counts. No model.
+
+- `touched`: devices at home that an `isolate-device` target contacted in the 3600000 ms before the block, newest first, at most 64. Only an address that a seen device uses counts. The gateway, port 53, and port 123 do not. Caps: 512 devices, 64 contacts for each, 1024 addresses. The host calls `enforcer.observe(event)` before `engine.feed(event)`.
+- Two or more kinds of attack from one MAC within 3600000 ms move an automatic block one step up. Slowing detectors, detectors that ask first, and refused reasons do not count.
+- `watchAfter`, off by default: after an automatic `isolate-device` block ends, the device is slowed for `slowMs`. The audit event is `watched`. There is none after `undo` or `stop`.
+- `askFirst` and `allowAuto` take an optional `device`. At most `maxPending` pairs.
+- `onAskFirstFor(detector, device)` uses the limits of 0.23.5 on the remembered blocks of one device. When the host gives it, a detector asks first for all devices only after mistakes on at least 2 devices.
+- `growth`: the median of the last 7 days is at least `growthFactor` 3 times the median of the 7 days before, and at least `minBytes`. At most once in 7 days.
+- `several`: 3 kinds of signs within 24 hours. `learn/src/clues.js` lists 7 kinds and their soft detectors. A sign within 600000 ms of the one before is not counted. A device known for less than `learnDays` has none. At most once in 24 hours. Not in a checkpoint.
+- `next()`: at most 3 steps in a fixed order: a failed firewall check, a pause, failed alerts, blocks, disguises, waiting proposals, new devices, small signs, unanswered blocks. One step for each device.
+- `joinMs`, 0 by default and at most 3600000: calm notices after another one about the same device wait and are sent as one. At most 64 devices and 50 notices for each. On the screen, notices about one device at most 1800000 ms apart are one story.
 
 # PART A — ENGINE
 
@@ -2711,7 +2789,7 @@ No work package. The signed device-model pack is part of J9 (D-156). A new detec
 | Payload signatures / DPI                                            | Suricata and Snort already do this with thousands of maintained rules. Use their output as T3 input instead of competing.                                                                                                                                                                                            |
 | Deep-learning anomaly models in core                                | Need training data per device type, are hard to explain to an operator, and would break the zero-dependency and small-memory goals. If wanted later: a separate `@hubvik/ml` package that consumes the same events and emits `anomaly` with `confidence`. Must beat the statistical detectors on C6 metrics to ship. |
 | Packet capture                                                      | Needs native bindings and root. The gateway already has better tools (conntrack, eBPF, Zeek).                                                                                                                                                                                                                        |
-| Automatic blocking                                                  | A false positive on a lock, alarm or medical device can cause real harm. The core never does. `@hubvik/enforce` blocks only what a person approves (0.23).                                                                                                                                                           |
+| Automatic blocking                                                  | A false positive on a lock, alarm or medical device can cause real harm. The core never does. `@hubvik/enforce` does, outside the core, with `dryRun` on by default and a `protect` list (0.23).                                                                                                                     |
 | TLS interception                                                    | Breaks device certificate pinning, creates a huge liability, and is unnecessary for metadata detection.                                                                                                                                                                                                              |
 | Bundled threat feeds                                                | License terms and API key rules change. A stale feed baked into an npm package is worse than none.                                                                                                                                                                                                                   |
 | Automatic class assignment                                          | A pre-infected device would choose its own class. F9 only suggests; the host or operator confirms.                                                                                                                                                                                                                   |

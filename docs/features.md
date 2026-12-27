@@ -76,7 +76,7 @@ Every detector id is in the catalog at the end of this file. Each id has one fil
 
 ## Blocking, in a separate package
 
-`hubvik` only reports. `@hubvik/enforce` can turn 11 hard-rule detectors into temporary nftables blocks. Dry-run is the default, a named person approves each block, and the kernel ends it. It is not on npm yet. Guide: [`ENFORCE.md`](ENFORCE.md).
+`hubvik` only reports. `@hubvik/enforce` stops a clear attack at the Linux firewall at once and then tells the owner. 10 hard-rule detectors block with no person, and `threat-intel-match` waits for one. Each block is temporary and can be undone. Practice mode is the default and changes nothing. It can also slow a suspicious device, limit a device to allowed places, hold new devices, keep groups of devices apart, and check once a minute that its blocks are really there. `@hubvik/owner` adds a screen and alerts. `@hubvik/learn` remembers mistakes, usual places, and habits, and says when practice went well. They are not on npm yet. Guide: [`ENFORCE.md`](ENFORCE.md).
 
 ## What it does
 
